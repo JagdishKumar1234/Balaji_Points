@@ -1861,5 +1861,6 @@
   "changeBranchRoleDonePoints": "புதுப்பிக்கப்பட்டது. புள்ளிகள் மீண்டும் கணக்கிடப்பட்டன, புதிய மொத்தம்: {points}.",
   "changeBranchRoleFailed": "கணக்கை மாற்ற முடியவில்லை: {error}",
   "changeBranchRoleLoadFailed": "கிளைகள் மற்றும் பங்குகளை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
-  "yesDelete": "ஆம், நீக்கு"
+  "yesDelete": "ஆம், நீக்கு",
+  "camera": "கேமரா"
 }

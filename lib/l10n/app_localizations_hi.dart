@@ -5492,4 +5492,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yesDelete => 'हाँ, हटाएँ';
+
+  @override
+  String get camera => 'कैमरा';
 }

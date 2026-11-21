@@ -5503,4 +5503,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesDelete => 'Yes, delete';
+
+  @override
+  String get camera => 'Camera';
 }

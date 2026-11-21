@@ -10122,6 +10122,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yes, delete'**
   String get yesDelete;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

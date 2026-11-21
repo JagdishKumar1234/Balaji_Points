@@ -3286,5 +3286,6 @@
       }
     }
   },
-  "yesDelete": "Yes, delete"
+  "yesDelete": "Yes, delete",
+  "camera": "Camera"
 }

@@ -187,9 +187,7 @@ class _AdminAddBillPageState extends State<AdminAddBillPage> {
                 Icons.camera_alt_rounded,
                 color: context.themeContentColor,
               ),
-              title: Text(
-                l10n?.selectImage ?? AppLocalizations.of(context)!.takePhoto,
-              ),
+              title: Text(l10n?.camera ?? AppLocalizations.of(context)!.camera),
               onTap: () {
                 Navigator.pop(context);
                 _takePhoto();

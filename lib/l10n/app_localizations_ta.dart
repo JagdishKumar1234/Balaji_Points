@@ -5493,4 +5493,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get yesDelete => 'ஆம், நீக்கு';
+
+  @override
+  String get camera => 'கேமரா';
 }

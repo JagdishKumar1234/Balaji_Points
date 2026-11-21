@@ -311,9 +311,7 @@ class _AddBillPageState extends ConsumerState<AddBillPage> {
                 Icons.camera_alt_rounded,
                 color: context.themePrimary,
               ),
-              title: Text(
-                l10n?.selectImage ?? AppLocalizations.of(context)!.takePhoto,
-              ),
+              title: Text(l10n?.camera ?? AppLocalizations.of(context)!.camera),
               onTap: () {
                 Navigator.pop(context);
                 _takePhoto();

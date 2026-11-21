@@ -1861,5 +1861,6 @@
   "changeBranchRoleDonePoints": "अपडेट हो गया। पॉइंट्स फिर से गिने गए, नया कुल: {points}।",
   "changeBranchRoleFailed": "खाता नहीं बदला जा सका: {error}",
   "changeBranchRoleLoadFailed": "शाखाएँ और भूमिकाएँ लोड नहीं हो सकीं। कनेक्शन जाँचें और फिर कोशिश करें।",
-  "yesDelete": "हाँ, हटाएँ"
+  "yesDelete": "हाँ, हटाएँ",
+  "camera": "कैमरा"
 }
