@@ -85,6 +85,19 @@ service firebase.storage {
       allow delete: if isCatalogManager();
     }
 
+    // Report-an-issue photos (members have no Firebase sign-in, like bill
+    // photos). New files only, images up to 10 MB; the report stores the
+    // download URL, and only admins open it.
+    match /issue_attachments/{fileName} {
+      // Open by URL only; nobody can list the folder.
+      allow get: if true;
+      // Storage counts a re-upload as a create, so require a new name.
+      allow create: if resource == null
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+      allow update, delete: if false;
+    }
+
     // Deny all other paths
     match /{allPaths=**} {
       allow read, write: if false;

@@ -190,6 +190,20 @@ test('super admin can edit branch details but not the branch code', async () => 
 test('other users cannot edit branches', async () => {
   await assertFails(updateDoc(doc(otherUser(), 'branches/b1'), { name: 'Hacked' }));
 });
+test('the store owner super admin can manage branches and roles', async () => {
+  const OWNER = 'sribalajihardwares1008@gmail.com';
+  await env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'users/owner'), { role: 'super_admin', email: OWNER }));
+  const owner = env.authenticatedContext('owner', { email: OWNER, email_verified: true }).firestore();
+  await assertSucceeds(updateDoc(doc(owner, 'branches/b1'), { name: 'Branch One' }));
+  await assertSucceeds(setDoc(doc(owner, 'roles/plumber'), customRole()));
+  // Not verified, or a profile whose email is someone else's: refused.
+  const unverified = env.authenticatedContext('owner', { email: OWNER, email_verified: false }).firestore();
+  await assertFails(updateDoc(doc(unverified, 'branches/b1'), { name: 'Branch Uno' }));
+  await env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'users/owner'), { role: 'super_admin', email: SUPER_EMAIL }));
+  await assertFails(updateDoc(doc(owner, 'branches/b1'), { name: 'Branch Uno' }));
+});
 
 // ── Points rate per role ────────────────────────────────────────────────────
 test('super admin can set rupees per point on a role', async () => {
@@ -367,4 +381,82 @@ test('every member role can send to its own branch; that admin reads it', async 
     await assertSucceeds(getDoc(doc(branchAdmin(), `enquiries/r_${role}`)));
     await assertFails(getDoc(doc(branchAdmin2(), `enquiries/r_${role}`)));
   }
+});
+
+// ── Report an issue ────────────────────────────────────────────────────────
+const PHOTO = 'https://firebasestorage.googleapis.com/v0/b/balajipoints.firebasestorage.app/o/issue_attachments%2Fabc_0.jpg?alt=media&token=t';
+const memberIssue = (over = {}) => ({
+  title: 'Spin not working', category: 'spin_offers',
+  description: 'The wheel stops and no prize is shown', attachments: [PHOTO],
+  name: 'Ravi Kumar', phone: '9876543210', userId: 'u9', branchId: 'b1',
+  branchName: 'Branch 1', role: 'engineer', status: 'new',
+  createdAt: serverTimestamp(), platform: 'android', appVersion: '1.1.4', ...over,
+});
+async function seedIssue() {
+  await seedEnquiryUsers();
+  await env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'issue_reports/i1'), {
+      ...memberIssue(), createdAt: new Date(),
+    }));
+}
+
+test('a PIN member (no sign-in) of any role can report an issue', async () => {
+  await seedEnquiryUsers();
+  for (const role of ['carpenter', 'architect', 'engineer', 'interior_designer']) {
+    await assertSucceeds(setDoc(doc(guest(), `issue_reports/r_${role}`), memberIssue({ role })));
+  }
+  await assertSucceeds(setDoc(doc(guest(), 'issue_reports/nophoto'), memberIssue({ attachments: [] })));
+  await assertSucceeds(setDoc(doc(guest(), 'issue_reports/three'),
+    memberIssue({ attachments: [PHOTO, PHOTO, PHOTO] })));
+});
+
+test('issue reports with bad or extra fields are refused', async () => {
+  await seedEnquiryUsers();
+  const db = guest();
+  const bad = [
+    { title: 'ab' },
+    { title: 'x'.repeat(81) },
+    { category: 'spam' },
+    { description: 'short' },
+    { attachments: [PHOTO, PHOTO, PHOTO, PHOTO] },
+    { attachments: ['https://evil.example/x.jpg'] },
+    { attachments: 'not-a-list' },
+    { status: 'resolved' },
+    { role: 'admin' },
+    { role: 'super_admin' },
+    { branchId: 'nope' },
+    { userId: '' },
+    { phone: '12345' },
+    { createdAt: new Date(0) },
+    { resolvedBy: 'me' },
+  ];
+  for (const [i, over] of bad.entries()) {
+    await assertFails(setDoc(doc(db, `issue_reports/bad${i}`), memberIssue(over)));
+  }
+});
+
+test('only that branch admin or the super admin reads an issue', async () => {
+  await seedIssue();
+  await assertSucceeds(getDoc(doc(branchAdmin(), 'issue_reports/i1')));
+  await assertSucceeds(getDocs(query(collection(branchAdmin(), 'issue_reports'), where('branchId', '==', 'b1'))));
+  await assertFails(getDoc(doc(branchAdmin2(), 'issue_reports/i1')));
+  await assertFails(getDocs(collection(branchAdmin(), 'issue_reports')));
+  await assertSucceeds(getDoc(doc(superAdmin(), 'issue_reports/i1')));
+  await assertFails(getDoc(doc(guest(), 'issue_reports/i1')));
+  await assertFails(getDoc(doc(member(), 'issue_reports/i1')));
+});
+
+test('admins can only mark an issue resolved or reopen it', async () => {
+  await seedIssue();
+  const ref = (db) => doc(db, 'issue_reports/i1');
+  await assertSucceeds(updateDoc(ref(branchAdmin()), {
+    status: 'resolved', resolvedAt: serverTimestamp(), resolvedBy: 'adm',
+  }));
+  await assertSucceeds(updateDoc(ref(branchAdmin()), { status: 'new' }));
+  await assertFails(updateDoc(ref(branchAdmin()), { title: 'Changed' }));
+  await assertFails(updateDoc(ref(branchAdmin()), { status: 'closed' }));
+  await assertFails(updateDoc(ref(branchAdmin2()), { status: 'resolved' }));
+  await assertFails(updateDoc(ref(guest()), { status: 'resolved' }));
+  await assertFails(deleteDoc(ref(branchAdmin())));
+  await assertSucceeds(deleteDoc(ref(superAdmin())));
 });

@@ -15,12 +15,14 @@ class AdminMorePage extends ConsumerWidget {
     required this.onLogout,
     this.alertsBadge = 0,
     this.enquiriesBadge = 0,
+    this.issuesBadge = 0,
   });
 
   final void Function(String section) onOpenSection;
   final VoidCallback onLogout;
   final int alertsBadge;
   final int enquiriesBadge;
+  final int issuesBadge;
 
   /// Section ids shown here, in order (ids as in admin_home_page.dart).
   static const sections = [
@@ -30,6 +32,7 @@ class AdminMorePage extends ConsumerWidget {
     'offers',
     'catalogs',
     'enquiries',
+    'issues',
     'spin',
   ];
 
@@ -40,6 +43,7 @@ class AdminMorePage extends ConsumerWidget {
     'offers' => Icons.local_offer_rounded,
     'catalogs' => Icons.menu_book_rounded,
     'enquiries' => Icons.mark_email_unread_rounded,
+    'issues' => Icons.report_problem_rounded,
     _ => Icons.casino_rounded,
   };
 
@@ -55,6 +59,7 @@ class AdminMorePage extends ConsumerWidget {
       'offers' => l10n.offers,
       'catalogs' => l10n.catalogs,
       'enquiries' => l10n.enquiries,
+      'issues' => l10n.reportIssues,
       _ => l10n.spin,
     };
     String desc(String id) => switch (id) {
@@ -64,11 +69,13 @@ class AdminMorePage extends ConsumerWidget {
       'offers' => l10n.adminDescOffers,
       'catalogs' => l10n.adminDescCatalogs,
       'enquiries' => l10n.adminDescEnquiries,
+      'issues' => l10n.adminDescIssues,
       _ => l10n.adminDescSpin,
     };
     int badge(String id) => switch (id) {
       'notifications' => alertsBadge,
       'enquiries' => enquiriesBadge,
+      'issues' => issuesBadge,
       _ => 0,
     };
 

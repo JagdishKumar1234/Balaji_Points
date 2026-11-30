@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:balaji_points/services/platform/enquiry_service.dart';
+import 'package:balaji_points/services/platform/issue_report_service.dart';
 import 'package:balaji_points/services/branch/current_branch_service.dart';
 import 'package:balaji_points/core/utils/points_utils.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     _SectionCard(id: 'greeting', icon: Icons.celebration_rounded),
     _SectionCard(id: 'catalogs', icon: Icons.menu_book_rounded),
     _SectionCard(id: 'enquiries', icon: Icons.mark_email_unread_rounded),
+    _SectionCard(id: 'issues', icon: Icons.report_problem_rounded),
     _SectionCard(id: 'users', icon: Icons.people_rounded),
     _SectionCard(id: 'notifications', icon: Icons.notifications_rounded),
     _SectionCard(id: 'spin', icon: Icons.casino_rounded),
@@ -113,6 +115,11 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
     final openEnquiries = enquiriesAsync.hasError
         ? null
         : enquiriesAsync.asData?.value.where((e) => e.isOpen).length;
+    // Same for reported issues: open ones on the Report issues tile.
+    final issuesAsync = ref.watch(issueReportsProvider(adminEnquiriesKey()));
+    final openIssues = issuesAsync.hasError
+        ? null
+        : issuesAsync.asData?.value.where((r) => r.isOpen).length;
     return ColoredBox(
       color: context.themeBackground,
       child: RefreshIndicator(
@@ -164,6 +171,7 @@ class _AdminDashboardState extends ConsumerState<AdminDashboard> {
                       'pending' => pendingBillsCount,
                       'notifications' => notificationCount,
                       'enquiries' => openEnquiries,
+                      'issues' => openIssues,
                       'requests' => requestsCount,
                       'users' => membersCount,
                       _ => null,
@@ -591,6 +599,7 @@ String _labelOf(AppLocalizations l10n, String id) => switch (id) {
   'notifications' => l10n.notifications,
   'spin' => l10n.spin,
   'enquiries' => l10n.enquiries,
+  'issues' => l10n.reportIssues,
   'requests' => l10n.accountRequests,
   _ => id,
 };
@@ -606,6 +615,7 @@ String _descOf(AppLocalizations l10n, String id) => switch (id) {
   'notifications' => l10n.adminDescNotifications,
   'spin' => l10n.adminDescSpin,
   'enquiries' => l10n.adminDescEnquiries,
+  'issues' => l10n.adminDescIssues,
   'requests' => l10n.adminDescRequests,
   _ => '',
 };

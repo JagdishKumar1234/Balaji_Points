@@ -1,6 +1,8 @@
 import 'package:balaji_points/services/platform/enquiry_service.dart';
 import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:balaji_points/presentation/widgets/admin/enquiries_management.dart';
+import 'package:balaji_points/presentation/widgets/admin/issue_reports_management.dart';
+import 'package:balaji_points/services/platform/issue_report_service.dart';
 import 'package:balaji_points/services/notifications/notification_visibility.dart';
 import 'package:balaji_points/core/design/app_radius.dart';
 import 'package:flutter/material.dart';
@@ -110,8 +112,9 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
     ),
   ];
 
-  static final List<String> _adminNotificationTypes =
-      NotificationVisibility.adminTypes.toList();
+  static final List<String> _adminNotificationTypes = NotificationVisibility
+      .adminTypes
+      .toList();
 
   /// Where Back goes from the open section: 'more' when it was opened from
   /// the More tab, otherwise the dashboard.
@@ -335,6 +338,13 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
     return async.asData?.value.where((e) => e.isOpen).length ?? 0;
   }
 
+  /// Open reported issues for the More badge (none when they cannot be read).
+  int _openIssues() {
+    final async = ref.watch(issueReportsProvider(adminEnquiriesKey()));
+    if (async.hasError) return 0;
+    return async.asData?.value.where((r) => r.isOpen).length ?? 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -484,7 +494,8 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
                 membersBadge: ref.watch(adminRequestsCountProvider).value ?? 0,
                 moreBadge:
                     (ref.watch(adminAlertsCountProvider).value ?? 0) +
-                    _openEnquiries(),
+                    _openEnquiries() +
+                    _openIssues(),
               )
             : null,
         body: Container(
@@ -604,6 +615,8 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
         return AppLocalizations.of(context)!.catalogs;
       case 'enquiries':
         return AppLocalizations.of(context)!.enquiries;
+      case 'issues':
+        return AppLocalizations.of(context)!.reportIssues;
       default:
         return AppLocalizations.of(context)!.admin;
     }
@@ -658,6 +671,7 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
           onLogout: _handleLogout,
           alertsBadge: ref.watch(adminAlertsCountProvider).value ?? 0,
           enquiriesBadge: _openEnquiries(),
+          issuesBadge: _openIssues(),
         );
       case 'offers':
         return const OffersManagement();
@@ -701,6 +715,12 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
         return Padding(
           padding: const EdgeInsets.all(16),
           child: EnquiriesManagement(branchId: adminEnquiriesKey()),
+        );
+      case 'issues':
+        // Issues reported by this admin's branch members only.
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: IssueReportsManagement(branchId: adminEnquiriesKey()),
         );
       default:
         return const SizedBox.shrink();

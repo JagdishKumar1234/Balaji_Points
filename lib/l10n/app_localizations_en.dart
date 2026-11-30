@@ -5506,4 +5506,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get camera => 'Camera';
+
+  @override
+  String get reportIssue => 'Report an issue';
+
+  @override
+  String get reportIssues => 'Report issues';
+
+  @override
+  String get adminDescIssues => 'Problems reported by members';
+
+  @override
+  String get issueTitleLabel => 'Issue title';
+
+  @override
+  String get issueTitleHint => 'Enter issue title';
+
+  @override
+  String get issueTitleRequired => 'Enter a title (at least 3 letters)';
+
+  @override
+  String get issueCategoryLabel => 'Category';
+
+  @override
+  String get issueCategoryRequired => 'Choose a category';
+
+  @override
+  String get issueCategoryAppProblem => 'App problem';
+
+  @override
+  String get issueCategoryPointsBills => 'Points & bills';
+
+  @override
+  String get issueCategorySpinOffers => 'Spin & offers';
+
+  @override
+  String get issueCategoryAccount => 'Login & account';
+
+  @override
+  String get issueCategoryProduct => 'Product';
+
+  @override
+  String get issueCategoryOther => 'Other';
+
+  @override
+  String issueAttachmentsLabel(int count) {
+    return 'Photos (optional, up to $count)';
+  }
+
+  @override
+  String get issueAddPhoto => 'Add photo';
+
+  @override
+  String get issueDescriptionLabel => 'Description';
+
+  @override
+  String get issueDescriptionHint => 'Enter what happened';
+
+  @override
+  String get issueDescriptionTooShort => 'Write at least 10 characters';
+
+  @override
+  String get issueSubmit => 'Submit';
+
+  @override
+  String get issueSendFailed => 'Could not send the issue. Please try again.';
+
+  @override
+  String get issueLoginRequired => 'Log in as a member to report an issue.';
+
+  @override
+  String get issueSentTitle => 'Issue reported';
+
+  @override
+  String get issueSentBody => 'Your branch admin will look into it.';
+
+  @override
+  String issueSentBranch(String branch) {
+    return '$branch will look into it.';
+  }
+
+  @override
+  String get issueReportAnother => 'Report another issue';
+
+  @override
+  String get issuesNoAccess => 'Sign in again to see reported issues.';
+
+  @override
+  String get issueLoadFailed => 'Could not load the issues.';
+
+  @override
+  String get issuesEmpty => 'No issues here';
+
+  @override
+  String get issueDetails => 'Issue details';
+
+  @override
+  String get issueReportedBy => 'Reported by';
+
+  @override
+  String get issuePhotos => 'Photos';
+
+  @override
+  String issueResolvedOn(String date) {
+    return 'Resolved on $date';
+  }
+
+  @override
+  String get issueMarkedResolved => 'Marked as resolved';
+
+  @override
+  String get issueReopened => 'Issue reopened';
+
+  @override
+  String get issueUpdateFailed => 'Could not update the issue. Please try again.';
 }

@@ -10128,6 +10128,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Camera'**
   String get camera;
+
+  /// No description provided for @reportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get reportIssue;
+
+  /// No description provided for @reportIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Report issues'**
+  String get reportIssues;
+
+  /// No description provided for @adminDescIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems reported by members'**
+  String get adminDescIssues;
+
+  /// No description provided for @issueTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue title'**
+  String get issueTitleLabel;
+
+  /// No description provided for @issueTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter issue title'**
+  String get issueTitleHint;
+
+  /// No description provided for @issueTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title (at least 3 letters)'**
+  String get issueTitleRequired;
+
+  /// No description provided for @issueCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get issueCategoryLabel;
+
+  /// No description provided for @issueCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get issueCategoryRequired;
+
+  /// No description provided for @issueCategoryAppProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'App problem'**
+  String get issueCategoryAppProblem;
+
+  /// No description provided for @issueCategoryPointsBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Points & bills'**
+  String get issueCategoryPointsBills;
+
+  /// No description provided for @issueCategorySpinOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin & offers'**
+  String get issueCategorySpinOffers;
+
+  /// No description provided for @issueCategoryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Login & account'**
+  String get issueCategoryAccount;
+
+  /// No description provided for @issueCategoryProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get issueCategoryProduct;
+
+  /// No description provided for @issueCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get issueCategoryOther;
+
+  /// No description provided for @issueAttachmentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos (optional, up to {count})'**
+  String issueAttachmentsLabel(int count);
+
+  /// No description provided for @issueAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get issueAddPhoto;
+
+  /// No description provided for @issueDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get issueDescriptionLabel;
+
+  /// No description provided for @issueDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what happened'**
+  String get issueDescriptionHint;
+
+  /// No description provided for @issueDescriptionTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 10 characters'**
+  String get issueDescriptionTooShort;
+
+  /// No description provided for @issueSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get issueSubmit;
+
+  /// No description provided for @issueSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the issue. Please try again.'**
+  String get issueSendFailed;
+
+  /// No description provided for @issueLoginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in as a member to report an issue.'**
+  String get issueLoginRequired;
+
+  /// No description provided for @issueSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue reported'**
+  String get issueSentTitle;
+
+  /// No description provided for @issueSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your branch admin will look into it.'**
+  String get issueSentBody;
+
+  /// No description provided for @issueSentBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'{branch} will look into it.'**
+  String issueSentBranch(String branch);
+
+  /// No description provided for @issueReportAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Report another issue'**
+  String get issueReportAnother;
+
+  /// No description provided for @issuesNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to see reported issues.'**
+  String get issuesNoAccess;
+
+  /// No description provided for @issueLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the issues.'**
+  String get issueLoadFailed;
+
+  /// No description provided for @issuesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No issues here'**
+  String get issuesEmpty;
+
+  /// No description provided for @issueDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue details'**
+  String get issueDetails;
+
+  /// No description provided for @issueReportedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by'**
+  String get issueReportedBy;
+
+  /// No description provided for @issuePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get issuePhotos;
+
+  /// No description provided for @issueResolvedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved on {date}'**
+  String issueResolvedOn(String date);
+
+  /// No description provided for @issueMarkedResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as resolved'**
+  String get issueMarkedResolved;
+
+  /// No description provided for @issueReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue reopened'**
+  String get issueReopened;
+
+  /// No description provided for @issueUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the issue. Please try again.'**
+  String get issueUpdateFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

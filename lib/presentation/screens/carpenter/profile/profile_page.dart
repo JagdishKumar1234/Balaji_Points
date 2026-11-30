@@ -660,6 +660,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                             context.push('/contact-us'),
                                       ),
                                       ProfileMenuTile(
+                                        icon: Icons.report_problem_rounded,
+                                        title: l10n.reportIssue,
+                                        onTap: () =>
+                                            context.push('/report-issue'),
+                                      ),
+                                      ProfileMenuTile(
                                         icon: Icons.support_agent_rounded,
                                         title: l10n.helpSupport,
                                         onTap: () =>

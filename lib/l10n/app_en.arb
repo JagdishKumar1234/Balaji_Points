@@ -3287,5 +3287,62 @@
     }
   },
   "yesDelete": "Yes, delete",
-  "camera": "Camera"
+  "camera": "Camera",
+  "reportIssue": "Report an issue",
+  "reportIssues": "Report issues",
+  "adminDescIssues": "Problems reported by members",
+  "issueTitleLabel": "Issue title",
+  "issueTitleHint": "Enter issue title",
+  "issueTitleRequired": "Enter a title (at least 3 letters)",
+  "issueCategoryLabel": "Category",
+  "issueCategoryRequired": "Choose a category",
+  "issueCategoryAppProblem": "App problem",
+  "issueCategoryPointsBills": "Points & bills",
+  "issueCategorySpinOffers": "Spin & offers",
+  "issueCategoryAccount": "Login & account",
+  "issueCategoryProduct": "Product",
+  "issueCategoryOther": "Other",
+  "issueAttachmentsLabel": "Photos (optional, up to {count})",
+  "@issueAttachmentsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "issueAddPhoto": "Add photo",
+  "issueDescriptionLabel": "Description",
+  "issueDescriptionHint": "Enter what happened",
+  "issueDescriptionTooShort": "Write at least 10 characters",
+  "issueSubmit": "Submit",
+  "issueSendFailed": "Could not send the issue. Please try again.",
+  "issueLoginRequired": "Log in as a member to report an issue.",
+  "issueSentTitle": "Issue reported",
+  "issueSentBody": "Your branch admin will look into it.",
+  "issueSentBranch": "{branch} will look into it.",
+  "@issueSentBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "issueReportAnother": "Report another issue",
+  "issuesNoAccess": "Sign in again to see reported issues.",
+  "issueLoadFailed": "Could not load the issues.",
+  "issuesEmpty": "No issues here",
+  "issueDetails": "Issue details",
+  "issueReportedBy": "Reported by",
+  "issuePhotos": "Photos",
+  "issueResolvedOn": "Resolved on {date}",
+  "@issueResolvedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "issueMarkedResolved": "Marked as resolved",
+  "issueReopened": "Issue reopened",
+  "issueUpdateFailed": "Could not update the issue. Please try again."
 }

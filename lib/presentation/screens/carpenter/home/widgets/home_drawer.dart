@@ -92,6 +92,11 @@ class HomeDrawer extends StatelessWidget {
                   label: l10n.contactUs,
                   onTap: () => open(() => context.push('/contact-us')),
                 ),
+                _NavTile(
+                  icon: Icons.report_problem_rounded,
+                  label: l10n.reportIssue,
+                  onTap: () => open(() => context.push('/report-issue')),
+                ),
               ],
             ),
           ),

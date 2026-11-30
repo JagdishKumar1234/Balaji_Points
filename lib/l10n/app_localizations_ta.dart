@@ -5496,4 +5496,118 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get camera => 'கேமரா';
+
+  @override
+  String get reportIssue => 'பிரச்சினையைத் தெரிவி';
+
+  @override
+  String get reportIssues => 'தெரிவிக்கப்பட்ட பிரச்சினைகள்';
+
+  @override
+  String get adminDescIssues => 'உறுப்பினர்கள் தெரிவித்த பிரச்சினைகள்';
+
+  @override
+  String get issueTitleLabel => 'பிரச்சினையின் தலைப்பு';
+
+  @override
+  String get issueTitleHint => 'பிரச்சினையின் தலைப்பை உள்ளிடவும்';
+
+  @override
+  String get issueTitleRequired => 'தலைப்பை உள்ளிடவும் (குறைந்தது 3 எழுத்துகள்)';
+
+  @override
+  String get issueCategoryLabel => 'வகை';
+
+  @override
+  String get issueCategoryRequired => 'ஒரு வகையைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get issueCategoryAppProblem => 'ஆப் பிரச்சினை';
+
+  @override
+  String get issueCategoryPointsBills => 'புள்ளிகள் & பில்கள்';
+
+  @override
+  String get issueCategorySpinOffers => 'ஸ்பின் & சலுகைகள்';
+
+  @override
+  String get issueCategoryAccount => 'உள்நுழைவு & கணக்கு';
+
+  @override
+  String get issueCategoryProduct => 'பொருள்';
+
+  @override
+  String get issueCategoryOther => 'மற்றவை';
+
+  @override
+  String issueAttachmentsLabel(int count) {
+    return 'புகைப்படங்கள் (விருப்பம், அதிகபட்சம் $count)';
+  }
+
+  @override
+  String get issueAddPhoto => 'புகைப்படம் சேர்';
+
+  @override
+  String get issueDescriptionLabel => 'விவரம்';
+
+  @override
+  String get issueDescriptionHint => 'என்ன நடந்தது என்பதை உள்ளிடவும்';
+
+  @override
+  String get issueDescriptionTooShort => 'குறைந்தது 10 எழுத்துகள் எழுதவும்';
+
+  @override
+  String get issueSubmit => 'சமர்ப்பி';
+
+  @override
+  String get issueSendFailed => 'பிரச்சினையை அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get issueLoginRequired => 'பிரச்சினையைத் தெரிவிக்க உறுப்பினராக உள்நுழையவும்.';
+
+  @override
+  String get issueSentTitle => 'பிரச்சினை தெரிவிக்கப்பட்டது';
+
+  @override
+  String get issueSentBody => 'உங்கள் கிளை நிர்வாகி இதைப் பார்ப்பார்.';
+
+  @override
+  String issueSentBranch(String branch) {
+    return '$branch இதைப் பார்க்கும்.';
+  }
+
+  @override
+  String get issueReportAnother => 'இன்னொரு பிரச்சினையைத் தெரிவி';
+
+  @override
+  String get issuesNoAccess => 'தெரிவிக்கப்பட்ட பிரச்சினைகளைப் பார்க்க மீண்டும் உள்நுழையவும்.';
+
+  @override
+  String get issueLoadFailed => 'பிரச்சினைகளை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get issuesEmpty => 'இங்கு பிரச்சினைகள் இல்லை';
+
+  @override
+  String get issueDetails => 'பிரச்சினை விவரம்';
+
+  @override
+  String get issueReportedBy => 'தெரிவித்தவர்';
+
+  @override
+  String get issuePhotos => 'புகைப்படங்கள்';
+
+  @override
+  String issueResolvedOn(String date) {
+    return '$date அன்று தீர்க்கப்பட்டது';
+  }
+
+  @override
+  String get issueMarkedResolved => 'தீர்க்கப்பட்டதாகக் குறிக்கப்பட்டது';
+
+  @override
+  String get issueReopened => 'பிரச்சினை மீண்டும் திறக்கப்பட்டது';
+
+  @override
+  String get issueUpdateFailed => 'பிரச்சினையைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.';
 }

@@ -2,20 +2,26 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Verified email accounts allowed to act as super admin: the platform
+    // owner and the store owner (Hemsingh).
+    function superAdminEmails() {
+      return ['aaijitechstudio@gmail.com', 'sribalajihardwares1008@gmail.com'];
+    }
+
     function isConfiguredSuperAdmin(userId) {
       return request.auth != null
           && request.auth.uid == userId
-          && request.auth.token.email == 'aaijitechstudio@gmail.com'
+          && request.auth.token.email in superAdminEmails()
           && request.auth.token.email_verified == true;
     }
 
     function hasConfiguredSuperAdminProfile() {
       return request.auth != null
-          && request.auth.token.email == 'aaijitechstudio@gmail.com'
+          && request.auth.token.email in superAdminEmails()
           && request.auth.token.email_verified == true
           && exists(/databases/$(database)/documents/users/$(request.auth.uid))
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin'
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email == 'aaijitechstudio@gmail.com';
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email == request.auth.token.email;
     }
 
     function isActiveBranch(branchId) {
@@ -704,6 +710,57 @@ service cloud.firestore {
       allow read: if isEnquirySuperAdmin()
                   || isEnquiryBranchAdmin(resource.data.branchId);
       // Admins only mark an enquiry resolved or open again.
+      allow update: if (isEnquirySuperAdmin()
+                        || isEnquiryBranchAdmin(resource.data.branchId))
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['status', 'resolvedAt', 'resolvedBy'])
+                    && request.resource.data.status in ['new', 'resolved'];
+      allow delete: if isEnquirySuperAdmin();
+    }
+
+    // Report an issue. A member (any non-admin role) sends a title,
+    // category, description and up to 3 photo URLs (uploaded to Storage
+    // issue_attachments/ first). Members log in with a PIN and have no
+    // Firebase sign-in, so every field is checked instead. Only that
+    // branch's admin (or the super admin) reads it and marks it resolved.
+    function isIssuePhotoUrl(u) {
+      return u is string
+          && u.size() <= 1000
+          && u.matches('^https://firebasestorage[.]googleapis[.]com/.*issue_attachments%2F.*');
+    }
+    function isValidNewIssue(d) {
+      return d.keys().hasOnly(['title', 'category', 'description', 'attachments',
+                               'name', 'phone', 'userId', 'branchId', 'branchName',
+                               'role', 'status', 'createdAt', 'platform', 'appVersion'])
+          && d.keys().hasAll(['title', 'category', 'description', 'attachments',
+                              'userId', 'branchId', 'role', 'status', 'createdAt'])
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
+          && d.category in ['app_problem', 'points_bills', 'spin_offers',
+                            'account', 'product', 'other']
+          && d.description is string && d.description.size() >= 10
+          && d.description.size() <= 1000
+          && d.attachments is list && d.attachments.size() <= 3
+          && (d.attachments.size() < 1 || isIssuePhotoUrl(d.attachments[0]))
+          && (d.attachments.size() < 2 || isIssuePhotoUrl(d.attachments[1]))
+          && (d.attachments.size() < 3 || isIssuePhotoUrl(d.attachments[2]))
+          && (!d.keys().hasAny(['name']) || (d.name is string && d.name.size() <= 60))
+          && (!d.keys().hasAny(['phone'])
+              || (d.phone is string && (d.phone == '' || d.phone.matches('^[0-9]{10}$'))))
+          && d.userId is string && d.userId.size() > 0 && d.userId.size() <= 128
+          && isActiveBranch(d.branchId)
+          && (!d.keys().hasAny(['branchName']) || (d.branchName is string && d.branchName.size() <= 80))
+          && d.role is string && d.role.size() > 0 && d.role.size() <= 40
+          && !(d.role in ['admin', 'super_admin'])
+          && d.status == 'new'
+          && d.createdAt == request.time
+          && (!d.keys().hasAny(['platform']) || (d.platform is string && d.platform.size() <= 20))
+          && (!d.keys().hasAny(['appVersion']) || (d.appVersion is string && d.appVersion.size() <= 20));
+    }
+    match /issue_reports/{issueId} {
+      allow create: if isValidNewIssue(request.resource.data);
+      allow read: if isEnquirySuperAdmin()
+                  || isEnquiryBranchAdmin(resource.data.branchId);
+      // Admins only mark an issue resolved or open again.
       allow update: if (isEnquirySuperAdmin()
                         || isEnquiryBranchAdmin(resource.data.branchId))
                     && request.resource.data.diff(resource.data).affectedKeys()

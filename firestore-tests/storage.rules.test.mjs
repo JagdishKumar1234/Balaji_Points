@@ -57,3 +57,10 @@ test('members and guests cannot upload; covers must be images', async () => {
   const pinAdmin = env.authenticatedContext('pinAdminDoc', { role: 'admin' });
   await assertFails(upload(pinAdmin, 'catalogs/c4/cover_1.jpg', img, 'text/html'));
 });
+
+test('anyone can add an issue photo (images only); nobody can overwrite or delete', async () => {
+  const guest = env.unauthenticatedContext();
+  await assertSucceeds(upload(guest, 'issue_attachments/r1_0.jpg', img, 'image/jpeg'));
+  await assertFails(upload(guest, 'issue_attachments/r1_1.html', img, 'text/html'));
+  await assertFails(upload(guest, 'issue_attachments/r1_0.jpg', img, 'image/jpeg'));
+});

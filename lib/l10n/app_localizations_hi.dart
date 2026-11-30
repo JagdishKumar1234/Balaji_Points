@@ -5495,4 +5495,118 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get camera => 'कैमरा';
+
+  @override
+  String get reportIssue => 'समस्या बताएँ';
+
+  @override
+  String get reportIssues => 'रिपोर्ट की गई समस्याएँ';
+
+  @override
+  String get adminDescIssues => 'सदस्यों द्वारा बताई गई समस्याएँ';
+
+  @override
+  String get issueTitleLabel => 'समस्या का शीर्षक';
+
+  @override
+  String get issueTitleHint => 'समस्या का शीर्षक दर्ज करें';
+
+  @override
+  String get issueTitleRequired => 'शीर्षक दर्ज करें (कम से कम 3 अक्षर)';
+
+  @override
+  String get issueCategoryLabel => 'श्रेणी';
+
+  @override
+  String get issueCategoryRequired => 'एक श्रेणी चुनें';
+
+  @override
+  String get issueCategoryAppProblem => 'ऐप में समस्या';
+
+  @override
+  String get issueCategoryPointsBills => 'पॉइंट्स और बिल';
+
+  @override
+  String get issueCategorySpinOffers => 'स्पिन और ऑफ़र';
+
+  @override
+  String get issueCategoryAccount => 'लॉगिन और खाता';
+
+  @override
+  String get issueCategoryProduct => 'उत्पाद';
+
+  @override
+  String get issueCategoryOther => 'अन्य';
+
+  @override
+  String issueAttachmentsLabel(int count) {
+    return 'फ़ोटो (वैकल्पिक, अधिकतम $count)';
+  }
+
+  @override
+  String get issueAddPhoto => 'फ़ोटो जोड़ें';
+
+  @override
+  String get issueDescriptionLabel => 'विवरण';
+
+  @override
+  String get issueDescriptionHint => 'क्या हुआ, दर्ज करें';
+
+  @override
+  String get issueDescriptionTooShort => 'कम से कम 10 अक्षर लिखें';
+
+  @override
+  String get issueSubmit => 'भेजें';
+
+  @override
+  String get issueSendFailed => 'समस्या नहीं भेजी जा सकी। फिर से कोशिश करें।';
+
+  @override
+  String get issueLoginRequired => 'समस्या बताने के लिए सदस्य के रूप में लॉगिन करें।';
+
+  @override
+  String get issueSentTitle => 'समस्या भेज दी गई';
+
+  @override
+  String get issueSentBody => 'आपकी शाखा के एडमिन इसे देखेंगे।';
+
+  @override
+  String issueSentBranch(String branch) {
+    return '$branch इसे देखेगी।';
+  }
+
+  @override
+  String get issueReportAnother => 'एक और समस्या बताएँ';
+
+  @override
+  String get issuesNoAccess => 'रिपोर्ट की गई समस्याएँ देखने के लिए फिर से लॉगिन करें।';
+
+  @override
+  String get issueLoadFailed => 'समस्याएँ लोड नहीं हो सकीं।';
+
+  @override
+  String get issuesEmpty => 'यहाँ कोई समस्या नहीं';
+
+  @override
+  String get issueDetails => 'समस्या का विवरण';
+
+  @override
+  String get issueReportedBy => 'किसने बताया';
+
+  @override
+  String get issuePhotos => 'फ़ोटो';
+
+  @override
+  String issueResolvedOn(String date) {
+    return '$date को हल हुई';
+  }
+
+  @override
+  String get issueMarkedResolved => 'हल हुई चिह्नित की गई';
+
+  @override
+  String get issueReopened => 'समस्या फिर से खोली गई';
+
+  @override
+  String get issueUpdateFailed => 'समस्या अपडेट नहीं हो सकी। फिर से कोशिश करें।';
 }

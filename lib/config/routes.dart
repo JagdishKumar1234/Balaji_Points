@@ -1,8 +1,10 @@
 // filepath: lib/config/routes.dart
 import 'package:balaji_points/presentation/screens/common/auth/account_status_page.dart';
 import 'package:balaji_points/presentation/screens/admin/account_requests_screen.dart';
-import 'package:balaji_points/providers/auth_provider.dart' show AuthPendingApproval;
-import 'package:balaji_points/services/auth/account_approval_service.dart' show AccountGate;
+import 'package:balaji_points/providers/auth_provider.dart'
+    show AuthPendingApproval;
+import 'package:balaji_points/services/auth/account_approval_service.dart'
+    show AccountGate;
 import 'package:balaji_points/services/telemetry/telemetry.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +21,7 @@ import 'package:balaji_points/presentation/screens/common/auth/login_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/register_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/forgot_password_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/pin_login_page.dart';
+import 'package:balaji_points/presentation/screens/common/issues/report_issue_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/phone_pin_entry_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/reset_pin_page.dart';
 import 'package:balaji_points/presentation/screens/carpenter/spin/daily_spin_page.dart';
@@ -315,6 +318,11 @@ GoRouter _buildRouter() {
             final id => EnquiryType.fromId(id),
           },
         ),
+      ),
+      // Members only (not in publicPaths): the page also checks the session.
+      GoRoute(
+        path: '/report-issue',
+        builder: (context, _) => const ReportIssuePage(),
       ),
       GoRoute(path: '/guest', builder: (context, _) => const GuestHomePage()),
       GoRoute(path: '/branches', builder: (context, _) => const BranchesPage()),
