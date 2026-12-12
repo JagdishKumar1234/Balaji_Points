@@ -23,6 +23,21 @@ class MemberAccountService {
         .call({'userId': userId});
   }
 
+  /// The signed-in member deletes their own account and everything stored
+  /// for it (App Store rule 5.1.1(v)). A PIN member sends [phone] and [pin],
+  /// checked on the server (five wrong PINs lock the phone for 15 minutes);
+  /// an email or Google member is known by their sign-in and sends neither.
+  Future<void> deleteMyAccount({String? phone, String? pin}) async {
+    await _functions
+        .httpsCallable(
+          'deleteMyAccount',
+          options: HttpsCallableOptions(timeout: const Duration(minutes: 2)),
+        )
+        .call(<String, dynamic>{
+          if (phone != null && pin != null) ...{'phone': phone, 'pin': pin},
+        });
+  }
+
   /// Moves the member `users/{userId}` to [branchId] and/or [role] (one of
   /// the four member roles). A new role recalculates every bill at that
   /// role's rate; a new branch moves points, history and bills with the

@@ -539,6 +539,21 @@ class _ProfileAvatarButton extends StatelessWidget {
 /// Asks to confirm, then logs the member out (push token, points, cached
 /// screens, session) and goes to login. Used by the phone side menu and the
 /// wide-screen side rail.
+/// Everything a member's logout clears on this phone: push token, points,
+/// cached home and wallet, and the saved session. Also used after a member
+/// deletes their account.
+Future<void> memberSessionCleanup(WidgetRef ref) async {
+  await FCMService().deleteToken();
+  ref.read(carpenterPointsProvider.notifier).resetForLogout();
+  // The next person to log in on this phone may be in another branch.
+  ref.invalidate(branchCelebrationEnabledProvider);
+  ref.invalidate(celebrationPopupShownProvider);
+  ref.invalidate(homeProvider);
+  ref.invalidate(walletProvider);
+  ref.invalidate(walletBillsProvider);
+  await SessionService().clearSession();
+}
+
 Future<void> memberLogout(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final shouldLogout = await showDialog<bool>(
@@ -607,15 +622,7 @@ Future<void> memberLogout(BuildContext context, WidgetRef ref) async {
   final router = GoRouter.of(context);
   await ref.withLoader(() async {
     try {
-      await FCMService().deleteToken();
-      ref.read(carpenterPointsProvider.notifier).resetForLogout();
-      // The next person to log in on this phone may be in another branch.
-      ref.invalidate(branchCelebrationEnabledProvider);
-      ref.invalidate(celebrationPopupShownProvider);
-      ref.invalidate(homeProvider);
-      ref.invalidate(walletProvider);
-      ref.invalidate(walletBillsProvider);
-      await SessionService().clearSession();
+      await memberSessionCleanup(ref);
       router.go('/login');
     } catch (e) {
       messenger.showSnackBar(

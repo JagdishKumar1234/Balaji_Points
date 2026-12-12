@@ -10344,6 +10344,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update the issue. Please try again.'**
   String get issueUpdateFailed;
+
+  /// No description provided for @drawRulesLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw rules'**
+  String get drawRulesLink;
+
+  /// No description provided for @drawRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Buy Daily Win rules'**
+  String get drawRulesTitle;
+
+  /// No description provided for @drawRulesWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can take part: members of a branch (carpenters, interior designers, architects and engineers) who have at least one bill approved by that branch on the day of the draw. There is no entry fee.'**
+  String get drawRulesWho;
+
+  /// No description provided for @drawRulesHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How winners are picked: each branch holds one draw a day for Carpenters & Interior Designers and one for Architects & Engineers. The branch team starts the draw in the app, which picks one qualifying member and one tool prize at random.'**
+  String get drawRulesHow;
+
+  /// No description provided for @drawRulesPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize: one tool prize per draw, shown on the winner card, such as a drill machine, tool box or measuring tape.'**
+  String get drawRulesPrize;
+
+  /// No description provided for @drawRulesResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results: the winner is shown on Home and in Notifications.'**
+  String get drawRulesResults;
+
+  /// No description provided for @drawRulesClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'How to claim: collect your prize at your branch.'**
+  String get drawRulesClaim;
+
+  /// No description provided for @drawRulesOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'This draw is run by Balaji Points.'**
+  String get drawRulesOrganizer;
+
+  /// No description provided for @drawRulesApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple is not a sponsor of, and is not involved in, this lucky draw.'**
+  String get drawRulesApple;
+
+  /// No description provided for @offerAppleNotSponsor.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple is not a sponsor of, and is not involved in, this offer.'**
+  String get offerAppleNotSponsor;
+
+  /// No description provided for @deleteMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteMyAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your Balaji Points account with your profile, points, bills and history. It can\'t be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to confirm'**
+  String get deleteAccountPinLabel;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, delete'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountDeleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account…'**
+  String get deleteAccountDeleting;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountWrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Please try again.'**
+  String get deleteAccountWrongPin;
+
+  /// No description provided for @deleteAccountLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Try again in 15 minutes.'**
+  String get deleteAccountLocked;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Check your internet and try again.'**
+  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

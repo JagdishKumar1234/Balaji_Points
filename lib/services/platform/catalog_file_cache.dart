@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/firebase/test_emulators.dart';
 import '../../core/logger.dart';
 import '../../core/models/catalog.dart';
 
@@ -145,8 +146,10 @@ class CatalogFileCache {
   /// Saves every catalog in the background, smallest first, and removes
   /// files for catalogs that were deleted or replaced. Safe to call often:
   /// a call made while one is running is queued and runs after it.
+  /// Screenshot runs skip it: they point at the live catalog files, and
+  /// fetching all of them on every simulator would waste live bandwidth.
   Future<void> preload(List<Catalog> catalogs) async {
-    if (kIsWeb) return;
+    if (kIsWeb || TestEmulators.screenshots) return;
     if (_preloading) {
       _queued = catalogs;
       return;

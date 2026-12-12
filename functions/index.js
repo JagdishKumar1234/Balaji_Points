@@ -1494,6 +1494,75 @@ async function docsWhereIn(collection, field, values) {
   return docs;
 }
 
+/**
+ * Deletes a member account and everything stored for it: points, history,
+ * redemptions, this branch's bills, the waiting sign-up, Firebase sign-ins
+ * and last the profile itself. Used by an admin (deleteMemberAccount) and by
+ * the member themselves (deleteMyAccount).
+ * @param {string} userId - users/{userId}.
+ * @param {object} target - The member's data.
+ * @param {?string} keepUid - A sign-in uid never to delete (the admin's).
+ * @return {Promise<object>} How many of each were deleted.
+ */
+async function deleteMemberData(userId, target, keepUid) {
+  const targetRef = db.collection("users").doc(userId);
+  const branchId = String(target.branchId || "").trim();
+  const phone = memberDelete.normalizePhone(target.phone);
+  const keys = memberDelete.memberKeys(userId, target);
+  // Points, history, redemptions: keyed by doc id, phone or uid.
+  const pointsRefs = keys.map((k) => db.collection("user_points").doc(k));
+  const pointsSnaps = await db.getAll(...pointsRefs);
+  const history = [
+    ...await docsWhereIn("points_history", "userId", keys),
+    ...await docsWhereIn("points_history", "carpenterId", keys),
+  ];
+  const redemptions =
+    await docsWhereIn("offer_redemptions", "carpenterId", keys);
+
+  // Bills of this branch only (the phone may also exist in another one).
+  const billDocs = [...await docsWhereIn("bills", "carpenterId", keys)];
+  if (phone) {
+    const byPhone = await db.collection("bills")
+        .where("carpenterPhone", "==", phone).get();
+    billDocs.push(...byPhone.docs);
+  }
+  const bills = billDocs.filter(
+      (d) => memberDelete.billBelongsToBranch(d.data(), branchId));
+
+  const counts = {
+    points: await deleteRefs(
+        pointsSnaps.filter((s) => s.exists).map((s) => s.ref)),
+    history: await deleteRefs(history.map((d) => d.ref)),
+    redemptions: await deleteRefs(redemptions.map((d) => d.ref)),
+    bills: await deleteRefs(bills.map((d) => d.ref)),
+  };
+  if (phone) {
+    await db.collection("pending_users").doc(phone).delete().catch(() => {});
+  }
+
+  // Firebase sign-in accounts (email / Google members). PIN-only members
+  // have none. Only uids that belong to this member are touched.
+  let signIns = 0;
+  for (const uid of new Set([userId, String(target.uid || "").trim()])) {
+    if (!uid || uid === keepUid) continue;
+    try {
+      await admin.auth().deleteUser(uid);
+      signIns++;
+    } catch (error) {
+      if (error.code !== "auth/user-not-found" &&
+          error.code !== "auth/invalid-uid") {
+        throw error;
+      }
+    }
+  }
+  counts.signIns = signIns;
+
+  // Last: the profile itself (onUserDeleted then finds nothing left).
+  await targetRef.delete();
+
+  return counts;
+}
+
 exports.deleteMemberAccount = onCall({timeoutSeconds: 120}, async (request) => {
   const caller = request.auth;
   if (!caller) {
@@ -1524,67 +1593,89 @@ exports.deleteMemberAccount = onCall({timeoutSeconds: 120}, async (request) => {
   }
 
   const branchId = String(target.branchId || "").trim();
-  const phone = memberDelete.normalizePhone(target.phone);
-  const keys = memberDelete.memberKeys(userId, target);
-
   try {
-    // Points, history, redemptions: keyed by doc id, phone or uid.
-    const pointsRefs = keys.map((k) => db.collection("user_points").doc(k));
-    const pointsSnaps = await db.getAll(...pointsRefs);
-    const history = [
-      ...await docsWhereIn("points_history", "userId", keys),
-      ...await docsWhereIn("points_history", "carpenterId", keys),
-    ];
-    const redemptions =
-      await docsWhereIn("offer_redemptions", "carpenterId", keys);
-
-    // Bills of this branch only (the phone may also exist in another one).
-    const billDocs = [...await docsWhereIn("bills", "carpenterId", keys)];
-    if (phone) {
-      const byPhone = await db.collection("bills")
-          .where("carpenterPhone", "==", phone).get();
-      billDocs.push(...byPhone.docs);
-    }
-    const bills = billDocs.filter(
-        (d) => memberDelete.billBelongsToBranch(d.data(), branchId));
-
-    const counts = {
-      points: await deleteRefs(
-          pointsSnaps.filter((s) => s.exists).map((s) => s.ref)),
-      history: await deleteRefs(history.map((d) => d.ref)),
-      redemptions: await deleteRefs(redemptions.map((d) => d.ref)),
-      bills: await deleteRefs(bills.map((d) => d.ref)),
-    };
-    if (phone) {
-      await db.collection("pending_users").doc(phone).delete().catch(() => {});
-    }
-
-    // Firebase sign-in accounts (email / Google members). PIN-only members
-    // have none. Only uids that belong to this member are touched.
-    let signIns = 0;
-    for (const uid of new Set([userId, String(target.uid || "").trim()])) {
-      if (!uid || uid === caller.uid) continue;
-      try {
-        await admin.auth().deleteUser(uid);
-        signIns++;
-      } catch (error) {
-        if (error.code !== "auth/user-not-found" &&
-            error.code !== "auth/invalid-uid") {
-          throw error;
-        }
-      }
-    }
-    counts.signIns = signIns;
-
-    // Last: the profile itself (onUserDeleted then finds nothing left).
-    await targetRef.delete();
-
+    const counts = await deleteMemberData(userId, target, caller.uid);
     console.log(`[deleteMemberAccount] ${caller.uid} deleted ${userId} ` +
         `(branch ${branchId}) ${JSON.stringify(counts)}`);
     return {ok: true, ...counts};
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     console.error("deleteMemberAccount failed", error);
+    throw new HttpsError("internal", "Unable to delete the account.");
+  }
+});
+
+/**
+ * A member deletes their own account (App Store rule 5.1.1(v): an app that
+ * lets people sign up must let them delete their account in the app).
+ * PIN members have no Firebase sign-in, so they send their phone and PIN,
+ * checked here like adminPinSignIn (five wrong PINs lock the phone for 15
+ * minutes). Email and Google members are known by their sign-in. Staff
+ * accounts are refused.
+ */
+exports.deleteMyAccount = onCall({timeoutSeconds: 120}, async (request) => {
+  const data = request.data || {};
+  const phone = pinSignIn.normalizePhone(data.phone);
+  const pin = String(data.pin || "");
+  let userId = null;
+  let target = null;
+
+  if (phone || pin) {
+    if (phone.length !== 10 || !/^\d{4,6}$/.test(pin)) {
+      throw new HttpsError("invalid-argument", "Phone and PIN are required.");
+    }
+    const attemptsRef = db.doc(`pin_signin_attempts/${phone}`);
+    const now = Date.now();
+    const attempts = (await attemptsRef.get()).data();
+    if (pinSignIn.isLocked(attempts, now)) {
+      throw new HttpsError("resource-exhausted",
+          "Too many wrong PINs. Try again in 15 minutes.");
+    }
+    const byField = await db.collection("users")
+        .where("phone", "==", phone).get();
+    let docs = byField.docs.map((d) => ({id: d.id, data: d.data()}));
+    if (docs.length === 0) {
+      const byId = await db.doc(`users/${phone}`).get();
+      if (byId.exists) docs = [{id: byId.id, data: byId.data()}];
+    }
+    const match = pinSignIn.matchMember(docs, pin);
+    if (!match) {
+      await attemptsRef.set(pinSignIn.afterFailure(attempts, now));
+      throw new HttpsError("permission-denied", "Wrong PIN.");
+    }
+    await attemptsRef.delete();
+    userId = match.id;
+    target = match.data;
+  } else if (request.auth) {
+    const uid = request.auth.uid;
+    const own = await db.collection("users").doc(uid).get();
+    if (own.exists) {
+      userId = own.id;
+      target = own.data();
+    } else {
+      const byUid = await db.collection("users")
+          .where("uid", "==", uid).limit(1).get();
+      if (!byUid.empty) {
+        userId = byUid.docs[0].id;
+        target = byUid.docs[0].data();
+      }
+    }
+  } else {
+    throw new HttpsError("unauthenticated", "Please sign in again.");
+  }
+
+  const denied = memberDelete.selfDeleteDenied(target);
+  if (denied) {
+    throw new HttpsError(target ? "permission-denied" : "not-found", denied);
+  }
+  try {
+    const counts = await deleteMemberData(userId, target, null);
+    console.log(`[deleteMyAccount] ${userId} deleted their account ` +
+        `(branch ${target.branchId || ""}) ${JSON.stringify(counts)}`);
+    return {ok: true};
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    console.error("deleteMyAccount failed", error);
     throw new HttpsError("internal", "Unable to delete the account.");
   }
 });

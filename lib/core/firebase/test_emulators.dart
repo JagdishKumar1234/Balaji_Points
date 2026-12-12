@@ -54,9 +54,15 @@ class TestEmulators {
     );
   }
 
+  /// App Store screenshot runs (`--dart-define=SCREENSHOTS=true`): no strip
+  /// below, no notification prompt, no catalog preload. Only counts in test
+  /// mode, which release builds refuse, so a live build never changes.
+  static const bool screenshots =
+      enabled && bool.fromEnvironment('SCREENSHOTS');
+
   /// A red strip on every screen, so a test build is never mistaken for live.
   static Widget banner(Widget child) {
-    if (!enabled) return child;
+    if (!enabled || screenshots) return child;
     return Banner(
       message: 'TEST MODE',
       location: BannerLocation.topEnd,

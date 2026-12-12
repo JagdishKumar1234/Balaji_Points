@@ -32,6 +32,20 @@ function deleteDenied(caller, target, isSuperAdmin) {
 }
 
 /**
+ * Whether a member may delete their own account (App Store rule 5.1.1(v)).
+ * Staff accounts are never deleted this way.
+ * @param {object|null} target - The caller's own users/{id} data, or null.
+ * @return {string|null} An error message, or null when allowed.
+ */
+function selfDeleteDenied(target) {
+  if (!target) return "This account no longer exists.";
+  if (!isMemberRole(target.role)) {
+    return "Staff accounts cannot be deleted from the app.";
+  }
+  return null;
+}
+
+/**
  * Every id the member's points, history, bills and redemptions may be
  * stored under: the document id, the 10-digit phone (older documents were
  * keyed by phone) and the Firebase sign-in uid.
@@ -71,4 +85,7 @@ function billBelongsToBranch(bill, branchId) {
   return !branchId || !billBranch || billBranch === branchId;
 }
 
-module.exports = {deleteDenied, memberKeys, normalizePhone, billBelongsToBranch};
+module.exports = {
+  deleteDenied, selfDeleteDenied, memberKeys, normalizePhone,
+  billBelongsToBranch,
+};

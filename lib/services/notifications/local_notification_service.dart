@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
+import '../../core/firebase/test_emulators.dart';
 import '../../core/logger.dart';
 import '../../config/routes.dart';
 
@@ -42,11 +43,13 @@ class LocalNotificationService {
         '@mipmap/ic_launcher',
       );
 
-      // iOS initialization settings
+      // iOS initialization settings. Screenshot runs never ask: the system
+      // prompt would cover the screen, and a test cannot answer it.
+      const ask = !TestEmulators.screenshots;
       const iosSettings = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
+        requestAlertPermission: ask,
+        requestBadgePermission: ask,
+        requestSoundPermission: ask,
       );
 
       // Initialization settings

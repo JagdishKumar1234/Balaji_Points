@@ -1,5 +1,6 @@
 import 'package:balaji_points/core/constants/app_constants.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:balaji_points/presentation/widgets/shared/auth_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:balaji_points/presentation/widgets/shared/app_loader.dart';
@@ -249,11 +250,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ? null
                         : () => context.push('/phone-pin-login'),
                   ),
-                  SizedBox(height: compact ? 2 : 6),
-                  _GoogleSignInButton(
-                    onPressed: isChecking ? null : _loginWithGoogle,
-                    isLoading: isChecking,
-                  ),
+                  // Not on iPhone/iPad: Apple then requires Sign in with
+                  // Apple too (App Review 4.8), and Google isn't set up for
+                  // iOS. Members there use phone + PIN; admins email.
+                  if (_showGoogleSignIn) ...[
+                    SizedBox(height: compact ? 2 : 6),
+                    _GoogleSignInButton(
+                      onPressed: isChecking ? null : _loginWithGoogle,
+                      isLoading: isChecking,
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Center(
                     child: Wrap(
@@ -323,6 +329,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
   }
 }
+
+bool get _showGoogleSignIn =>
+    kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
 class _GoogleSignInButton extends StatelessWidget {
   const _GoogleSignInButton({required this.onPressed, required this.isLoading});

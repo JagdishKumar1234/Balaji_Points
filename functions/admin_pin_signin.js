@@ -1,6 +1,7 @@
 // Pure helpers for adminPinSignIn (see index.js), kept separate so they can
 // be unit-tested without Firebase.
 const crypto = require("crypto");
+const {isMemberRole} = require("./account_approval");
 
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
@@ -52,6 +53,29 @@ function matchAdmin(docs, pin) {
 }
 
 /**
+ * For a member deleting their own account with their PIN: picks the same
+ * account the app's PIN login picks for this phone and accepts it only if
+ * it is a member (carpenter, interior designer, architect, engineer) whose
+ * PIN matches. Returns {id, data} or null.
+ *
+ * @param {Array<{id: string, data: Object}>} docs users with this phone
+ * @param {string} pin the PIN the member typed
+ * @return {?{id: string, data: Object}} the member, or null
+ */
+function matchMember(docs, pin) {
+  if (!/^\d{4,6}$/.test(String(pin || ""))) return null;
+  const chosen = docs.find((d) => d.data.legacyAccount !== true) || docs[0];
+  if (!chosen) return null;
+  const d = chosen.data;
+  if (!isMemberRole(d.role)) return null;
+  if (!d.pinSalt || !d.pinHash) return null;
+  const a = Buffer.from(hashPin(pin, d.pinSalt));
+  const b = Buffer.from(String(d.pinHash));
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  return {id: chosen.id, data: d};
+}
+
+/**
  * Whether the phone is locked after too many wrong PINs.
  * @param {?{lockedUntil: number}} attempts stored attempts record
  * @param {number} now current time in ms
@@ -76,6 +100,6 @@ function afterFailure(attempts, now) {
 }
 
 module.exports = {
-  normalizePhone, hashPin, matchAdmin, isLocked, afterFailure,
+  normalizePhone, hashPin, matchAdmin, matchMember, isLocked, afterFailure,
   MAX_FAILURES, LOCK_MINUTES,
 };

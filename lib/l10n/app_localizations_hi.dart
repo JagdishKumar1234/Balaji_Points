@@ -5609,4 +5609,64 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get issueUpdateFailed => 'समस्या अपडेट नहीं हो सकी। फिर से कोशिश करें।';
+
+  @override
+  String get drawRulesLink => 'ड्रॉ के नियम';
+
+  @override
+  String get drawRulesTitle => 'डेली बाय डेली विन के नियम';
+
+  @override
+  String get drawRulesWho => 'कौन भाग ले सकता है: किसी शाखा के सदस्य (कारपेंटर, इंटीरियर डिज़ाइनर, आर्किटेक्ट और इंजीनियर) जिनका कम से कम एक बिल ड्रॉ वाले दिन उसी शाखा ने अप्रूव किया हो। कोई एंट्री फीस नहीं है।';
+
+  @override
+  String get drawRulesHow => 'विजेता कैसे चुने जाते हैं: हर शाखा में रोज़ एक ड्रॉ कारपेंटर और इंटीरियर डिज़ाइनर के लिए और एक आर्किटेक्ट और इंजीनियर के लिए होता है। शाखा की टीम ऐप में ड्रॉ शुरू करती है, और ऐप योग्य सदस्यों में से एक सदस्य और एक टूल इनाम बिना किसी क्रम (रैंडम) से चुनता है।';
+
+  @override
+  String get drawRulesPrize => 'इनाम: हर ड्रॉ में एक टूल इनाम, जो विजेता के कार्ड पर दिखता है, जैसे ड्रिल मशीन, टूल बॉक्स या मेज़रिंग टेप।';
+
+  @override
+  String get drawRulesResults => 'नतीजे: विजेता होम और सूचनाएं में दिखता है।';
+
+  @override
+  String get drawRulesClaim => 'इनाम कैसे लें: अपना इनाम अपनी शाखा से लें।';
+
+  @override
+  String get drawRulesOrganizer => 'यह ड्रॉ Balaji Points चलाता है।';
+
+  @override
+  String get drawRulesApple => 'Apple इस लकी ड्रॉ का प्रायोजक नहीं है और इसमें किसी भी तरह शामिल नहीं है।';
+
+  @override
+  String get offerAppleNotSponsor => 'Apple इस ऑफ़र का प्रायोजक नहीं है और इसमें किसी भी तरह शामिल नहीं है।';
+
+  @override
+  String get deleteMyAccount => 'मेरा अकाउंट डिलीट करें';
+
+  @override
+  String get deleteAccountTitle => 'अपना अकाउंट डिलीट करें?';
+
+  @override
+  String get deleteAccountBody => 'इससे आपका Balaji Points अकाउंट आपकी प्रोफ़ाइल, पॉइंट्स, बिल और हिस्ट्री के साथ हमेशा के लिए डिलीट हो जाएगा। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get deleteAccountPinLabel => 'पुष्टि के लिए अपना PIN डालें';
+
+  @override
+  String get deleteAccountConfirm => 'हाँ, डिलीट करें';
+
+  @override
+  String get deleteAccountDeleting => 'आपका अकाउंट डिलीट हो रहा है…';
+
+  @override
+  String get deleteAccountDone => 'आपका अकाउंट डिलीट हो गया है।';
+
+  @override
+  String get deleteAccountWrongPin => 'गलत PIN। फिर से कोशिश करें।';
+
+  @override
+  String get deleteAccountLocked => 'कई बार गलत PIN डाला गया। 15 मिनट बाद फिर कोशिश करें।';
+
+  @override
+  String get deleteAccountFailed => 'अकाउंट डिलीट नहीं हो सका। इंटरनेट जांचें और फिर से कोशिश करें।';
 }

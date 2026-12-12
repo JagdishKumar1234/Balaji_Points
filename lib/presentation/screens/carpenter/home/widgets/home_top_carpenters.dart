@@ -20,6 +20,7 @@ import 'package:balaji_points/presentation/widgets/shared/app_text.dart';
 import 'package:balaji_points/presentation/widgets/shared/shimmer_loading.dart';
 import 'package:balaji_points/presentation/widgets/carpenter/top_carpenters_display.dart';
 import 'package:balaji_points/presentation/widgets/carpenter/top_carpenters_list.dart';
+import 'package:balaji_points/presentation/widgets/shared/draw_rules_sheet.dart';
 
 // ---------------------------------------------------------------------------
 // Podium + top-10 list card  (no winner / position strips inside anymore)
@@ -181,6 +182,7 @@ class HomeTodaysWinnerCard extends ConsumerWidget {
     if (!hasProfile || group == null || branchId == null || branchId.isEmpty) {
       return _WinnerCardShell(
         isDark: isDark,
+        showRules: false,
         child: _WinnerShimmer(isDark: isDark),
       );
     }
@@ -195,6 +197,7 @@ class HomeTodaysWinnerCard extends ConsumerWidget {
         if (snap.connectionState == ConnectionState.waiting) {
           return _WinnerCardShell(
             isDark: isDark,
+            showRules: false,
             child: _WinnerShimmer(isDark: isDark),
           );
         }
@@ -403,7 +406,15 @@ class HomeTodaysWinnerCard extends ConsumerWidget {
 class _WinnerCardShell extends StatelessWidget {
   final bool isDark;
   final Widget child;
-  const _WinnerCardShell({required this.isDark, required this.child});
+
+  /// The "Draw rules" link under the card (App Store rule 5.3: contest
+  /// rules in the app). Off while loading.
+  final bool showRules;
+  const _WinnerCardShell({
+    required this.isDark,
+    required this.child,
+    this.showRules = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +429,33 @@ class _WinnerCardShell extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: child,
+      child: !showRules
+          ? child
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                child,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const ValueKey('home-draw-rules'),
+                    onPressed: () => showDrawRulesSheet(context),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.themeTextSecondary,
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                    ),
+                    icon: const Icon(Icons.info_outline_rounded, size: 16),
+                    label: Text(
+                      AppLocalizations.of(context)!.drawRulesLink,
+                      style: AppTypography.caption(
+                        color: context.themeTextSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -34,6 +34,13 @@ class OfferItem {
 
   /// A greeting-style offer stored with 1 point has no real target.
   bool get hasTarget => pointsTarget > 1;
+
+  /// Offers an Apple product as the reward: the details then say Apple is
+  /// not a sponsor (App Store rules 5.2.1 and 5.3).
+  bool get mentionsApple => RegExp(
+    r'\b(apple|iphone|ipad|macbook|airpods)\b',
+    caseSensitive: false,
+  ).hasMatch('$title $description');
 }
 
 /// Home offers: banners that slide by themselves in an endless loop, with the
@@ -638,6 +645,14 @@ class _OfferDetailsSheet extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               l10n.offerTermsApply,
+              style: AppTypography.caption(color: context.themeTextSecondary),
+            ),
+          ],
+          if (offer.mentionsApple) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.offerAppleNotSponsor,
+              key: const ValueKey('offer-apple-not-sponsor'),
               style: AppTypography.caption(color: context.themeTextSecondary),
             ),
           ],

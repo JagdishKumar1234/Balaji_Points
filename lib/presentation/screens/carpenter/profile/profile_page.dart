@@ -21,6 +21,7 @@ import 'package:balaji_points/presentation/widgets/carpenter/member_identity.dar
 import 'package:balaji_points/presentation/widgets/shared/app_button.dart';
 import 'package:balaji_points/presentation/widgets/shared/app_loader.dart';
 import 'package:balaji_points/presentation/screens/carpenter/profile/widgets/profile_widgets.dart';
+import 'package:balaji_points/presentation/screens/carpenter/profile/widgets/delete_account_flow.dart';
 import 'package:balaji_points/services/auth/session_service.dart';
 import 'package:balaji_points/providers/home_provider.dart';
 import 'package:balaji_points/services/user/user_service.dart';
@@ -646,6 +647,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                             );
                                           }
                                         },
+                                      ),
+                                      ProfileMenuTile(
+                                        key: const ValueKey(
+                                          'profile-delete-account',
+                                        ),
+                                        icon: Icons.delete_forever_rounded,
+                                        title: l10n.deleteMyAccount,
+                                        onTap: () =>
+                                            deleteMyAccountFlow(context, ref),
                                       ),
                                     ],
                                   ),

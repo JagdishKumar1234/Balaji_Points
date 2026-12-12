@@ -63,3 +63,50 @@ test("five wrong PINs lock for 15 minutes", () => {
   assert.strictEqual(p.isLocked(a, now), true);
   assert.strictEqual(p.isLocked(a, now + p.LOCK_MINUTES * 60 * 1000 + 1), false);
 });
+
+// ── matchMember: a member deleting their own account with their PIN ──
+const member = (over = {}) => ({
+  id: "9758888477",
+  data: {role: "carpenter", branchId: "erode_main", pinSalt: salt,
+    pinHash: p.hashPin("3141", salt), ...over},
+});
+
+test("matchMember accepts a member with the right PIN", () => {
+  const m = p.matchMember([member()], "3141");
+  assert.strictEqual(m.id, "9758888477");
+  assert.strictEqual(m.data.role, "carpenter");
+});
+
+test("matchMember accepts every member role", () => {
+  for (const role of ["carpenter", "interior_designer", "architect",
+    "engineer"]) {
+    assert.ok(p.matchMember([member({role})], "3141"), role);
+  }
+});
+
+test("matchMember refuses a wrong or malformed PIN", () => {
+  assert.strictEqual(p.matchMember([member()], "3142"), null);
+  assert.strictEqual(p.matchMember([member()], "31"), null);
+  assert.strictEqual(p.matchMember([member()], ""), null);
+});
+
+test("matchMember refuses staff, even with the right PIN", () => {
+  for (const role of ["admin", "super_admin"]) {
+    assert.strictEqual(p.matchMember([member({role})], "3141"), null, role);
+  }
+});
+
+test("matchMember refuses an account without a PIN", () => {
+  assert.strictEqual(
+      p.matchMember([member({pinHash: undefined})], "3141"), null);
+  assert.strictEqual(p.matchMember([], "3141"), null);
+});
+
+test("matchMember picks the non-legacy account like the app", () => {
+  const legacy = member({legacyAccount: true});
+  legacy.id = "old";
+  const current = member({pinHash: p.hashPin("2718", salt)});
+  assert.strictEqual(p.matchMember([legacy, current], "2718").id,
+      "9758888477");
+  assert.strictEqual(p.matchMember([legacy, current], "3141"), null);
+});

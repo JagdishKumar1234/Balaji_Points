@@ -5620,4 +5620,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get issueUpdateFailed => 'Could not update the issue. Please try again.';
+
+  @override
+  String get drawRulesLink => 'Draw rules';
+
+  @override
+  String get drawRulesTitle => 'Daily Buy Daily Win rules';
+
+  @override
+  String get drawRulesWho => 'Who can take part: members of a branch (carpenters, interior designers, architects and engineers) who have at least one bill approved by that branch on the day of the draw. There is no entry fee.';
+
+  @override
+  String get drawRulesHow => 'How winners are picked: each branch holds one draw a day for Carpenters & Interior Designers and one for Architects & Engineers. The branch team starts the draw in the app, which picks one qualifying member and one tool prize at random.';
+
+  @override
+  String get drawRulesPrize => 'Prize: one tool prize per draw, shown on the winner card, such as a drill machine, tool box or measuring tape.';
+
+  @override
+  String get drawRulesResults => 'Results: the winner is shown on Home and in Notifications.';
+
+  @override
+  String get drawRulesClaim => 'How to claim: collect your prize at your branch.';
+
+  @override
+  String get drawRulesOrganizer => 'This draw is run by Balaji Points.';
+
+  @override
+  String get drawRulesApple => 'Apple is not a sponsor of, and is not involved in, this lucky draw.';
+
+  @override
+  String get offerAppleNotSponsor => 'Apple is not a sponsor of, and is not involved in, this offer.';
+
+  @override
+  String get deleteMyAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody => 'This permanently deletes your Balaji Points account with your profile, points, bills and history. It can\'t be undone.';
+
+  @override
+  String get deleteAccountPinLabel => 'Enter your PIN to confirm';
+
+  @override
+  String get deleteAccountConfirm => 'Yes, delete';
+
+  @override
+  String get deleteAccountDeleting => 'Deleting your account…';
+
+  @override
+  String get deleteAccountDone => 'Your account has been deleted.';
+
+  @override
+  String get deleteAccountWrongPin => 'Wrong PIN. Please try again.';
+
+  @override
+  String get deleteAccountLocked => 'Too many wrong PINs. Try again in 15 minutes.';
+
+  @override
+  String get deleteAccountFailed => 'Couldn\'t delete your account. Check your internet and try again.';
 }

@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../config/routes.dart';
+import '../../core/firebase/test_emulators.dart';
 import '../../core/logger.dart';
 import 'local_notification_service.dart';
 import '../auth/session_service.dart';
@@ -38,8 +39,9 @@ class FCMService {
     try {
       await _localNotificationService.initialize();
 
-      // 🔔 Permissions
-      if (!kIsWeb) {
+      // 🔔 Permissions (not in screenshot runs: the system prompt would
+      // cover the screen, and a test cannot answer it)
+      if (!kIsWeb && !TestEmulators.screenshots) {
         if (Platform.isAndroid) {
           final status = await Permission.notification.request();
           AppLogger.info('Android notification permission: $status');

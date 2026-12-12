@@ -5610,4 +5610,64 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get issueUpdateFailed => 'பிரச்சினையைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get drawRulesLink => 'குலுக்கல் விதிகள்';
+
+  @override
+  String get drawRulesTitle => 'டெய்லி பை டெய்லி வின் விதிகள்';
+
+  @override
+  String get drawRulesWho => 'யார் பங்கேற்கலாம்: ஒரு கிளையின் உறுப்பினர்கள் (தச்சர்கள், உள்ளக வடிவமைப்பாளர்கள், கட்டடக் கலைஞர்கள், பொறியாளர்கள்); குலுக்கல் நாளில் அந்தக் கிளை அவர்களின் குறைந்தது ஒரு பில்லை அங்கீகரித்திருக்க வேண்டும். நுழைவுக் கட்டணம் இல்லை.';
+
+  @override
+  String get drawRulesHow => 'வெற்றியாளர் தேர்வு: ஒவ்வொரு கிளையிலும் தினமும் தச்சர் & உள் அலங்காரக் குழுவுக்கு ஒரு குலுக்கலும், கட்டிடக் கலைஞர் & பொறியாளர் குழுவுக்கு ஒரு குலுக்கலும் நடைபெறும். கிளைக் குழு செயலியில் குலுக்கலைத் தொடங்கும்; தகுதியான உறுப்பினர்களில் ஒருவரையும் ஒரு கருவிப் பரிசையும் செயலி சீரற்ற முறையில் தேர்ந்தெடுக்கும்.';
+
+  @override
+  String get drawRulesPrize => 'பரிசு: ஒவ்வொரு குலுக்கலுக்கும் ஒரு கருவிப் பரிசு, வெற்றியாளர் அட்டையில் காட்டப்படும்; எ.கா. டிரில் மெஷின், டூல் பாக்ஸ் அல்லது அளவீட்டு நாடா.';
+
+  @override
+  String get drawRulesResults => 'முடிவுகள்: வெற்றியாளர் முகப்பிலும் அறிவிப்புகளிலும் காட்டப்படுவார்.';
+
+  @override
+  String get drawRulesClaim => 'பரிசைப் பெறுவது: உங்கள் கிளையில் பரிசைப் பெற்றுக்கொள்ளுங்கள்.';
+
+  @override
+  String get drawRulesOrganizer => 'இந்தக் குலுக்கலை Balaji Points நடத்துகிறது.';
+
+  @override
+  String get drawRulesApple => 'Apple இந்த அதிர்ஷ்டக் குலுக்கலின் ஸ்பான்சர் அல்ல; இதில் எந்த வகையிலும் தொடர்புடையதும் அல்ல.';
+
+  @override
+  String get offerAppleNotSponsor => 'Apple இந்தச் சலுகையின் ஸ்பான்சர் அல்ல; இதில் எந்த வகையிலும் தொடர்புடையதும் அல்ல.';
+
+  @override
+  String get deleteMyAccount => 'என் கணக்கை நீக்கு';
+
+  @override
+  String get deleteAccountTitle => 'உங்கள் கணக்கை நீக்கவா?';
+
+  @override
+  String get deleteAccountBody => 'இது உங்கள் Balaji Points கணக்கை உங்கள் சுயவிவரம், புள்ளிகள், பில்கள் மற்றும் வரலாற்றுடன் நிரந்தரமாக நீக்கும். இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String get deleteAccountPinLabel => 'உறுதிப்படுத்த உங்கள் PIN-ஐ உள்ளிடவும்';
+
+  @override
+  String get deleteAccountConfirm => 'ஆம், நீக்கு';
+
+  @override
+  String get deleteAccountDeleting => 'உங்கள் கணக்கு நீக்கப்படுகிறது…';
+
+  @override
+  String get deleteAccountDone => 'உங்கள் கணக்கு நீக்கப்பட்டது.';
+
+  @override
+  String get deleteAccountWrongPin => 'தவறான PIN. மீண்டும் முயலவும்.';
+
+  @override
+  String get deleteAccountLocked => 'பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.';
+
+  @override
+  String get deleteAccountFailed => 'கணக்கை நீக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.';
 }

@@ -9,7 +9,7 @@ class LegalDocuments {
   LegalDocuments._();
 
   static const String version = '2026-11-11';
-  static const String effectiveDate = '11 November 2026';
+  static const String effectiveDate = '12 December 2026';
 
   static const String company = AppConstants.companyName;
   static const String supportEmail = AppConstants.supportEmail;
@@ -200,11 +200,12 @@ class LegalDocuments {
     LegalSection(
       'Your rights and choices',
       '• See and correct your details in Profile › Edit Profile.\n'
+          '• Delete your account yourself at any time in Profile › Delete my '
+          'account. This removes your profile, points and bills.\n'
           '• Ask us for a copy of your data, to correct it, or to delete your '
-          'account, by contacting us below.\n'
-          '• Withdraw consent at any time by asking us to delete your '
-          'account. You will then no longer be able to take part in the '
-          'programme.\n'
+          'account for you, by contacting us below.\n'
+          '• Withdraw consent at any time by deleting your account. You will '
+          'then no longer be able to take part in the programme.\n'
           '• Turn notifications off in your phone\'s settings.',
     ),
     LegalSection(

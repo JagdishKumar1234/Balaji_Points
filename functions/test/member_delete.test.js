@@ -50,3 +50,18 @@ test("bills of another branch are kept", () => {
   assert.strictEqual(m.billBelongsToBranch({branchId: "b2"}, "b1"), false);
   assert.strictEqual(m.billBelongsToBranch({}, "b1"), true);
 });
+
+// ── selfDeleteDenied: a member deleting their own account ──
+test("a member may delete their own account", () => {
+  for (const role of ["carpenter", "interior_designer", "architect",
+    "engineer"]) {
+    assert.strictEqual(m.selfDeleteDenied({role}), null, role);
+  }
+});
+
+test("staff accounts cannot be deleted from the app", () => {
+  for (const role of ["admin", "super_admin"]) {
+    assert.ok(m.selfDeleteDenied({role}), role);
+  }
+  assert.ok(m.selfDeleteDenied(null));
+});
