@@ -133,7 +133,6 @@ void main() {
       '/add-bill',
       '/my-branch',
       '/catalogs',
-      '/daily-spin',
     };
     for (final c in NotificationCategory.values) {
       if (c.route != null)
@@ -152,6 +151,10 @@ void main() {
     );
     expect(
       NotificationCategory.of({'type': 'greeting'}),
+      NotificationCategory.festival,
+    );
+    expect(
+      NotificationCategory.of({'type': 'festivalGreeting'}),
       NotificationCategory.festival,
     );
     expect(

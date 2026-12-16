@@ -1,5 +1,3 @@
-import 'package:balaji_points/core/spin/spin_prizes.dart';
-import 'package:balaji_points/presentation/widgets/shared/spin_prize_image.dart';
 import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:balaji_points/services/branch/current_branch_service.dart';
@@ -160,10 +158,7 @@ class HomeTopCarpenters extends StatelessWidget {
 class HomeTodaysWinnerCard extends ConsumerWidget {
   const HomeTodaysWinnerCard({super.key});
 
-  static String get _todayKey {
-    final now = DateTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-  }
+  static String get _todayKey => DailyWinnerScope.indiaDayKey();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -280,8 +275,6 @@ class HomeTodaysWinnerCard extends ConsumerWidget {
             : name;
         final hasPhoto = photo.isNotEmpty;
         final l10n = AppLocalizations.of(context)!;
-        // The wheel prize saved with the winner (none on old winners).
-        final prize = spinPrizeById(data['prizeId'] as String?);
         final isMe =
             myId != null &&
             myId.isNotEmpty &&
@@ -362,39 +355,23 @@ class HomeTodaysWinnerCard extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.h5(color: context.themeTextPrimary),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      prize != null
-                          ? l10n.spinWonPrize(spinPrizeLabel(context, prize))
-                          : l10n.selectedViaDailySpin(_todayKey),
-                      key: const ValueKey('home-spin-prize'),
-                      style: prize != null
-                          ? AppTypography.label(color: context.themeTextPrimary)
-                          : AppTypography.caption(
-                              color: context.themeTextSecondary,
-                            ),
-                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
 
-              // The prize picture (crown for old winners with no prize).
-              if (prize != null)
-                SpinPrizeImage(prize: prize, size: 64)
-              else
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.14),
-                    borderRadius: AppRadius.md12,
-                  ),
-                  child: const Icon(
-                    Icons.workspace_premium_rounded,
-                    color: AppColors.warning,
-                    size: 24,
-                  ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.14),
+                  borderRadius: AppRadius.md12,
                 ),
+                child: const Icon(
+                  Icons.workspace_premium_rounded,
+                  color: AppColors.warning,
+                  size: 24,
+                ),
+              ),
             ],
           ),
         );

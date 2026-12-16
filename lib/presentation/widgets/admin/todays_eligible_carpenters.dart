@@ -23,11 +23,21 @@ class TodaysEligibleCarpenters extends StatelessWidget {
   /// `YYYY-MM-DD`.
   final String date;
 
-  Future<List<SpinCandidate>> _load() => DailySpinService().eligible(
-    branchId: CurrentBranchService.adminBranchId,
-    group: group,
-    date: date,
-  );
+  Future<(List<SpinCandidate>, int)> _load() async {
+    final service = DailySpinService();
+    final members = await service.eligible(
+      branchId: CurrentBranchService.adminBranchId,
+      group: group,
+      date: date,
+    );
+    final settings = await service.settings(
+      branchId: CurrentBranchService.adminBranchId,
+    );
+    final minimum = group == LeaderboardGroup.trade
+        ? settings.trade.minEligible
+        : settings.professional.minEligible;
+    return (members, minimum);
+  }
 
   static String _rupees(num v) =>
       '₹${NumberFormat.decimalPattern('en_IN').format(v.round())}';
@@ -35,10 +45,11 @@ class TodaysEligibleCarpenters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return FutureBuilder<List<SpinCandidate>>(
+    return FutureBuilder<(List<SpinCandidate>, int)>(
       future: _load(),
       builder: (context, snapshot) {
-        final members = snapshot.data ?? const <SpinCandidate>[];
+        final members = snapshot.data?.$1 ?? const <SpinCandidate>[];
+        final minimum = snapshot.data?.$2 ?? 5;
         final sales = members.fold<double>(0, (t, c) => t + c.todaySales);
 
         final Widget body;
@@ -124,6 +135,17 @@ class TodaysEligibleCarpenters extends StatelessWidget {
                   ),
                 ),
               ],
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l10n.spinMinimumStatus('$minimum', '${members.length}'),
+                  style: AppTypography.caption(
+                    color: members.length >= minimum
+                        ? context.themeTextSecondary
+                        : context.themeError,
+                  ),
+                ),
+              ),
               const SizedBox(height: 8),
               body,
             ],

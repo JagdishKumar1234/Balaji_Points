@@ -9196,7 +9196,7 @@ abstract class AppLocalizations {
   /// No description provided for @spinGroupDoneToday.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s draw for this group is done'**
+  /// **'Automatic draw is scheduled or today\'s draw is complete'**
   String get spinGroupDoneToday;
 
   /// No description provided for @spinGroupHint.
@@ -9208,8 +9208,116 @@ abstract class AppLocalizations {
   /// No description provided for @spinNoQualifiedToday.
   ///
   /// In en, this message translates to:
-  /// **'No qualified members today. A member needs at least one bill approved today.'**
+  /// **'Not enough eligible participants for today\'s draw.'**
   String get spinNoQualifiedToday;
+
+  /// No description provided for @spinSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spin settings'**
+  String get spinSettingsTitle;
+
+  /// No description provided for @spinSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin settings'**
+  String get spinSettingsAction;
+
+  /// No description provided for @spinAutomaticDrawTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic draw time: {time}'**
+  String spinAutomaticDrawTime(String time);
+
+  /// No description provided for @spinDrawMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw mode'**
+  String get spinDrawMode;
+
+  /// No description provided for @spinModeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get spinModeAutomatic;
+
+  /// No description provided for @spinModeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin manual'**
+  String get spinModeManual;
+
+  /// No description provided for @spinMinimumEligibleUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum eligible users'**
+  String get spinMinimumEligibleUsers;
+
+  /// No description provided for @spinMinimumStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum required: {minimum} · Eligible: {eligible}'**
+  String spinMinimumStatus(String minimum, String eligible);
+
+  /// No description provided for @spinMinimumError.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum participants must be from 1 to 1000.'**
+  String get spinMinimumError;
+
+  /// No description provided for @spinRewardNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward: Not configured'**
+  String get spinRewardNotConfigured;
+
+  /// No description provided for @spinSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spin settings saved.'**
+  String get spinSettingsSaved;
+
+  /// No description provided for @spinSelectBranchSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a branch before editing spin settings.'**
+  String get spinSelectBranchSettings;
+
+  /// No description provided for @spinMinimumNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {minimum} eligible users are required.'**
+  String spinMinimumNotMet(String minimum);
+
+  /// No description provided for @spinSkippedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped draws'**
+  String get spinSkippedHistory;
+
+  /// No description provided for @spinNoSkippedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No skipped draws this month.'**
+  String get spinNoSkippedHistory;
+
+  /// No description provided for @spinSkippedSunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday — spin disabled'**
+  String get spinSkippedSunday;
+
+  /// No description provided for @spinSkippedMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum participants not reached'**
+  String get spinSkippedMinimum;
+
+  /// No description provided for @spinSkippedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{eligible} eligible / {minimum} required'**
+  String spinSkippedCount(String eligible, String minimum);
 
   /// No description provided for @todaySalesValue.
   ///
@@ -10464,6 +10572,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete your account. Check your internet and try again.'**
   String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cancels your account request and permanently deletes the details you gave us. It can\'t be undone.'**
+  String get deleteAccountPendingBody;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Please try again.'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deleteAccountTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Please try again later.'**
+  String get deleteAccountTooManyTries;
+
+  /// No description provided for @superAdminBranchUserSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users by branch'**
+  String get superAdminBranchUserSummaryTitle;
+
+  /// No description provided for @superAdminBranchUserSummaryPlatformNote.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS and Android counts use the platform last saved for each account.'**
+  String get superAdminBranchUserSummaryPlatformNote;
+
+  /// No description provided for @superAdminBranchSummaryLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'User summary could not be loaded.'**
+  String get superAdminBranchSummaryLoadError;
+
+  /// No description provided for @superAdminSummaryCarpenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Carpenters'**
+  String get superAdminSummaryCarpenters;
+
+  /// No description provided for @superAdminSummaryInteriorDesigners.
+  ///
+  /// In en, this message translates to:
+  /// **'Interior designers'**
+  String get superAdminSummaryInteriorDesigners;
+
+  /// No description provided for @superAdminSummaryEngineers.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineers'**
+  String get superAdminSummaryEngineers;
+
+  /// No description provided for @superAdminSummaryArchitects.
+  ///
+  /// In en, this message translates to:
+  /// **'Architects'**
+  String get superAdminSummaryArchitects;
+
+  /// No description provided for @superAdminSummaryBranchAdmins.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch admins'**
+  String get superAdminSummaryBranchAdmins;
+
+  /// No description provided for @superAdminSummaryIosUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS users'**
+  String get superAdminSummaryIosUsers;
+
+  /// No description provided for @superAdminSummaryAndroidUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Android users'**
+  String get superAdminSummaryAndroidUsers;
+
+  /// No description provided for @superAdminSummaryTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get superAdminSummaryTotal;
+
+  /// No description provided for @superAdminStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get superAdminStatistics;
+
+  /// No description provided for @superAdminStatisticsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get superAdminStatisticsShort;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

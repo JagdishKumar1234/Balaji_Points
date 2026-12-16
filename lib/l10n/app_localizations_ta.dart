@@ -4931,13 +4931,75 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get spinGroupDoneToday => 'இந்தக் குழுவின் இன்றைய குலுக்கல் முடிந்தது';
+  String get spinGroupDoneToday => 'தானியங்கி குலுக்கல் திட்டமிடப்பட்டுள்ளது அல்லது இன்றைய குலுக்கல் முடிந்தது';
 
   @override
   String get spinGroupHint => 'ஒவ்வொரு குழுவிற்கும் தனி குலுக்கல், நாளுக்கு ஒரு முறை';
 
   @override
-  String get spinNoQualifiedToday => 'இன்று தகுதியான உறுப்பினர்கள் இல்லை. இன்று குறைந்தது ஒரு பில் அங்கீகரிக்கப்பட வேண்டும்.';
+  String get spinNoQualifiedToday => 'இன்றைய குலுக்கலுக்கு போதுமான தகுதியானவர்கள் இல்லை.';
+
+  @override
+  String get spinSettingsTitle => 'தினசரி குலுக்கல் அமைப்புகள்';
+
+  @override
+  String get spinSettingsAction => 'குலுக்கல் அமைப்புகள்';
+
+  @override
+  String spinAutomaticDrawTime(String time) {
+    return 'தானியங்கி குலுக்கல் நேரம்: $time';
+  }
+
+  @override
+  String get spinDrawMode => 'குலுக்கல் முறை';
+
+  @override
+  String get spinModeAutomatic => 'தானியங்கி';
+
+  @override
+  String get spinModeManual => 'நிர்வாகி குலுக்கல்';
+
+  @override
+  String get spinMinimumEligibleUsers => 'குறைந்தபட்ச தகுதியான பயனர்கள்';
+
+  @override
+  String spinMinimumStatus(String minimum, String eligible) {
+    return 'குறைந்தபட்சம்: $minimum · தகுதியானவர்கள்: $eligible';
+  }
+
+  @override
+  String get spinMinimumError => 'பங்கேற்பாளர்கள் 1 முதல் 1000 வரை இருக்க வேண்டும்.';
+
+  @override
+  String get spinRewardNotConfigured => 'வெகுமதி: இன்னும் முடிவு செய்யப்படவில்லை';
+
+  @override
+  String get spinSettingsSaved => 'தினசரி குலுக்கல் அமைப்புகள் சேமிக்கப்பட்டன.';
+
+  @override
+  String get spinSelectBranchSettings => 'குலுக்கல் அமைப்புகளை மாற்ற கிளையைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String spinMinimumNotMet(String minimum) {
+    return 'குறைந்தது $minimum தகுதியான பயனர்கள் தேவை.';
+  }
+
+  @override
+  String get spinSkippedHistory => 'தவிர்க்கப்பட்ட குலுக்கல்கள்';
+
+  @override
+  String get spinNoSkippedHistory => 'இந்த மாதம் தவிர்க்கப்பட்ட குலுக்கல்கள் இல்லை.';
+
+  @override
+  String get spinSkippedSunday => 'ஞாயிறு — குலுக்கல் இல்லை';
+
+  @override
+  String get spinSkippedMinimum => 'குறைந்தபட்ச பங்கேற்பாளர்கள் இல்லை';
+
+  @override
+  String spinSkippedCount(String eligible, String minimum) {
+    return '$eligible தகுதியானவர்கள் / $minimum தேவை';
+  }
 
   @override
   String todaySalesValue(String amount) {
@@ -5670,4 +5732,55 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'கணக்கை நீக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get deleteAccountPendingBody => 'இது உங்கள் கணக்குக் கோரிக்கையை ரத்து செய்து, நீங்கள் கொடுத்த விவரங்களை நிரந்தரமாக நீக்கும். இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'உறுதிப்படுத்த உங்கள் கடவுச்சொல்லை உள்ளிடவும்';
+
+  @override
+  String get deleteAccountWrongPassword => 'தவறான கடவுச்சொல். மீண்டும் முயலவும்.';
+
+  @override
+  String get deleteAccountTooManyTries => 'பலமுறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலவும்.';
+
+  @override
+  String get superAdminBranchUserSummaryTitle => 'கிளை வாரியான பயனர்கள்';
+
+  @override
+  String get superAdminBranchUserSummaryPlatformNote => 'iOS மற்றும் Android எண்ணிக்கைகள் ஒவ்வொரு கணக்கிலும் கடைசியாகச் சேமிக்கப்பட்ட தளத்தைப் பயன்படுத்துகின்றன.';
+
+  @override
+  String get superAdminBranchSummaryLoadError => 'பயனர் சுருக்கத்தை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get superAdminSummaryCarpenters => 'தச்சர்கள்';
+
+  @override
+  String get superAdminSummaryInteriorDesigners => 'உள்ளக வடிவமைப்பாளர்கள்';
+
+  @override
+  String get superAdminSummaryEngineers => 'பொறியாளர்கள்';
+
+  @override
+  String get superAdminSummaryArchitects => 'கட்டடக் கலைஞர்கள்';
+
+  @override
+  String get superAdminSummaryBranchAdmins => 'கிளை நிர்வாகிகள்';
+
+  @override
+  String get superAdminSummaryIosUsers => 'iOS பயனர்கள்';
+
+  @override
+  String get superAdminSummaryAndroidUsers => 'Android பயனர்கள்';
+
+  @override
+  String get superAdminSummaryTotal => 'மொத்தம்';
+
+  @override
+  String get superAdminStatistics => 'புள்ளிவிவரங்கள்';
+
+  @override
+  String get superAdminStatisticsShort => 'புள்ளிவிவரம்';
 }

@@ -39,7 +39,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
@@ -53,12 +53,261 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
 
+        </activity>
+
+        <activity-alias
+            android:name=".DefaultLauncher"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".FestivalAadiPerukku"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_aadi_perukku"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalAyudhaPooja"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_ayudha_pooja"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalBhogi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_bhogi"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalChristmas"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_christmas"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalDeepavali"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_deepavali"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalHoli"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_holi"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalIndependenceDay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_independence_day"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalKaanumPongal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_kaanum_pongal"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalKarthigaiDeepam"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_karthigai_deepam"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalMahaShivaratri"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_maha_shivaratri"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalMattuPongal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_mattu_pongal"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalNavaratri"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_navaratri"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalNewYear"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_new_year"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalRepublicDay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_republic_day"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalTamilNewYear"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_tamil_new_year"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalThaiPongal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_thai_pongal"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalThaipusam"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_thaipusam"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalVaikasiVisakam"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_vaikasi_visakam"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalVijayadashami"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_vijayadashami"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".FestivalVinayagarChaturthi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/festival_icon_vinayagar_chaturthi"
+            android:label="Balaji Points"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Flutter embedding -->
         <meta-data

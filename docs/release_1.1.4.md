@@ -21,7 +21,7 @@ AAB: `build/app/outputs/bundle/release/app-release.aab`.
 ## In this release (since 1.1.3, commit `538997c`)
 
 - Daily Buy Daily Win prize wheel (10 tool prizes, casino colours); the draw saves a random qualified member and a random prize; winner and prize on every member's Home.
-- Push notifications for the spin: winner, the rest of the winner's group, and a 6 PM spin reminder for branch admins (server functions `onDailyWinnerCreated`, `spinReminder`, already live).
+- Push notifications announce the winner to the winner's group; branch admins receive a 9 PM reminder to approve pending bills. Automatic daily draws run from the configured schedule (server functions `onDailyWinnerCreated`, `spinReminder`, and `dailySpinScheduler`).
 - Admin: role-targeted notifications with categories; category-wise admin notifications; new dashboard (grid/list, reorder); bottom tab bar; Bills title, alerts bell, new member card, member filters in the app bar.
 - Notifications: categories that open the right screen, Normal type, swipe-delete crash fixed, shared notifications cannot be deleted for everyone.
 - Catalog PDF upload size limit removed (admin).

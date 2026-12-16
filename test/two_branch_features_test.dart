@@ -2,7 +2,6 @@ import 'package:balaji_points/core/points/leaderboard_group.dart';
 import 'package:balaji_points/services/auth/account_approval_service.dart';
 import 'package:balaji_points/services/branch/branch_celebration_service.dart';
 import 'package:balaji_points/services/auth/session_service.dart';
-import 'package:balaji_points/services/branch/daily_winner_scope.dart';
 import 'package:balaji_points/services/leaderboard/leaderboard_service.dart';
 import 'package:balaji_points/services/spin/daily_spin_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -149,7 +148,7 @@ void main() {
     });
   });
 
-  group('daily spin: 2 per branch, qualify with a bill approved today', () {
+  group('daily spin: branch and group eligibility', () {
     Future<List<String>> eligible(String branch, LeaderboardGroup g) async =>
         (await DailySpinService(firestore: db).eligible(
           branchId: branch,
@@ -173,33 +172,30 @@ void main() {
     });
 
     test(
-      'four draws today (2 per branch), each once, each in its group',
+      'draw action follows configured automatic/manual category mode',
       () async {
         final spin = DailySpinService(firestore: db);
         for (final branch in [erode, karur]) {
-          for (final g in LeaderboardGroup.values) {
-            final w = await spin.spin(branchId: branch, group: g, date: today);
-            expect(w, isNotNull, reason: '$branch $g');
-            final user =
-                (await db.collection('users').doc(w!.winner.userId).get())
-                    .data()!;
-            expect(user['branchId'], branch);
-            expect(LeaderboardGroups.of(user['role'] as String?), g);
-            // Members' home card reads exactly this document.
-            final doc = await db
-                .collection('daily_winners')
-                .doc(DailyWinnerScope.docId(branch, g, today))
-                .get();
-            expect(doc.data()!['carpenterId'], w.winner.userId);
-            expect(doc.data()!['prizeId'], w.prize.id);
-            // A second draw for the same group today is refused.
-            expect(
-              await spin.spin(branchId: branch, group: g, date: today),
-              isNull,
-            );
-          }
+          expect(
+            await spin.canSpin(
+              branchId: branch,
+              group: LeaderboardGroup.trade,
+              date: today,
+            ),
+            isFalse,
+            reason: '$branch trade is configured for automatic drawing',
+          );
+          expect(
+            await spin.canSpin(
+              branchId: branch,
+              group: LeaderboardGroup.professional,
+              date: today,
+            ),
+            isTrue,
+            reason: '$branch professional remains admin-manual',
+          );
         }
-        expect((await db.collection('daily_prize_winners').get()).size, 4);
+        expect((await db.collection('daily_winners').get()).docs, isEmpty);
       },
     );
   });

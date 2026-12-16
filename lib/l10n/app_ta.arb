@@ -1707,9 +1707,61 @@
   "groupProfessionalShort": "கட்டிடக் கலைஞர் & பொறியாளர்",
   "rankOfTotal": "{total} இல் தரவரிசை {rank}",
   "membersInYourGroup": "உங்கள் குழுவில் {count} உறுப்பினர்கள் · உங்கள் கிளை",
-  "spinGroupDoneToday": "இந்தக் குழுவின் இன்றைய குலுக்கல் முடிந்தது",
+  "spinGroupDoneToday": "தானியங்கி குலுக்கல் திட்டமிடப்பட்டுள்ளது அல்லது இன்றைய குலுக்கல் முடிந்தது",
   "spinGroupHint": "ஒவ்வொரு குழுவிற்கும் தனி குலுக்கல், நாளுக்கு ஒரு முறை",
-  "spinNoQualifiedToday": "இன்று தகுதியான உறுப்பினர்கள் இல்லை. இன்று குறைந்தது ஒரு பில் அங்கீகரிக்கப்பட வேண்டும்.",
+  "spinNoQualifiedToday": "இன்றைய குலுக்கலுக்கு போதுமான தகுதியானவர்கள் இல்லை.",
+  "spinSettingsTitle": "தினசரி குலுக்கல் அமைப்புகள்",
+  "spinSettingsAction": "குலுக்கல் அமைப்புகள்",
+  "spinAutomaticDrawTime": "தானியங்கி குலுக்கல் நேரம்: {time}",
+  "@spinAutomaticDrawTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "spinDrawMode": "குலுக்கல் முறை",
+  "spinModeAutomatic": "தானியங்கி",
+  "spinModeManual": "நிர்வாகி குலுக்கல்",
+  "spinMinimumEligibleUsers": "குறைந்தபட்ச தகுதியான பயனர்கள்",
+  "spinMinimumStatus": "குறைந்தபட்சம்: {minimum} · தகுதியானவர்கள்: {eligible}",
+  "@spinMinimumStatus": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "eligible": {
+        "type": "String"
+      }
+    }
+  },
+  "spinMinimumError": "பங்கேற்பாளர்கள் 1 முதல் 1000 வரை இருக்க வேண்டும்.",
+  "spinRewardNotConfigured": "வெகுமதி: இன்னும் முடிவு செய்யப்படவில்லை",
+  "spinSettingsSaved": "தினசரி குலுக்கல் அமைப்புகள் சேமிக்கப்பட்டன.",
+  "spinSelectBranchSettings": "குலுக்கல் அமைப்புகளை மாற்ற கிளையைத் தேர்ந்தெடுக்கவும்.",
+  "spinMinimumNotMet": "குறைந்தது {minimum} தகுதியான பயனர்கள் தேவை.",
+  "@spinMinimumNotMet": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "spinSkippedHistory": "தவிர்க்கப்பட்ட குலுக்கல்கள்",
+  "spinNoSkippedHistory": "இந்த மாதம் தவிர்க்கப்பட்ட குலுக்கல்கள் இல்லை.",
+  "spinSkippedSunday": "ஞாயிறு — குலுக்கல் இல்லை",
+  "spinSkippedMinimum": "குறைந்தபட்ச பங்கேற்பாளர்கள் இல்லை",
+  "spinSkippedCount": "{eligible} தகுதியானவர்கள் / {minimum} தேவை",
+  "@spinSkippedCount": {
+    "placeholders": {
+      "eligible": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
   "todaySalesValue": "இன்றைய விற்பனை {amount}",
   "groupSalesToday": "{count} தகுதி · இன்று {amount} விற்பனை",
   "todaysWinnerYourGroup": "இன்றைய வெற்றியாளர் · {group}",
@@ -1918,5 +1970,22 @@
   "deleteAccountDone": "உங்கள் கணக்கு நீக்கப்பட்டது.",
   "deleteAccountWrongPin": "தவறான PIN. மீண்டும் முயலவும்.",
   "deleteAccountLocked": "பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.",
-  "deleteAccountFailed": "கணக்கை நீக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்."
+  "deleteAccountFailed": "கணக்கை நீக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.",
+  "deleteAccountPendingBody": "இது உங்கள் கணக்குக் கோரிக்கையை ரத்து செய்து, நீங்கள் கொடுத்த விவரங்களை நிரந்தரமாக நீக்கும். இதைத் திரும்பப் பெற முடியாது.",
+  "deleteAccountPasswordLabel": "உறுதிப்படுத்த உங்கள் கடவுச்சொல்லை உள்ளிடவும்",
+  "deleteAccountWrongPassword": "தவறான கடவுச்சொல். மீண்டும் முயலவும்.",
+  "deleteAccountTooManyTries": "பலமுறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலவும்.",
+  "superAdminBranchUserSummaryTitle": "கிளை வாரியான பயனர்கள்",
+  "superAdminBranchUserSummaryPlatformNote": "iOS மற்றும் Android எண்ணிக்கைகள் ஒவ்வொரு கணக்கிலும் கடைசியாகச் சேமிக்கப்பட்ட தளத்தைப் பயன்படுத்துகின்றன.",
+  "superAdminBranchSummaryLoadError": "பயனர் சுருக்கத்தை ஏற்ற முடியவில்லை.",
+  "superAdminSummaryCarpenters": "தச்சர்கள்",
+  "superAdminSummaryInteriorDesigners": "உள்ளக வடிவமைப்பாளர்கள்",
+  "superAdminSummaryEngineers": "பொறியாளர்கள்",
+  "superAdminSummaryArchitects": "கட்டடக் கலைஞர்கள்",
+  "superAdminSummaryBranchAdmins": "கிளை நிர்வாகிகள்",
+  "superAdminSummaryIosUsers": "iOS பயனர்கள்",
+  "superAdminSummaryAndroidUsers": "Android பயனர்கள்",
+  "superAdminSummaryTotal": "மொத்தம்",
+  "superAdminStatistics": "புள்ளிவிவரங்கள்",
+  "superAdminStatisticsShort": "புள்ளிவிவரம்"
 }

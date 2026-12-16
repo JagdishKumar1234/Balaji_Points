@@ -205,6 +205,22 @@ class LocalNotificationService {
       return;
     }
 
+    if (payload == 'festivalGreeting') {
+      try {
+        final context = navigatorKey.currentContext;
+        if (context != null) {
+          context.go('/');
+        } else {
+          AppLogger.warning(
+            'Navigator context not available for festival notification tap',
+          );
+        }
+      } catch (e) {
+        AppLogger.error('Error opening Home from festival notification', e);
+      }
+      return;
+    }
+
     // Default behavior: Navigate to notifications screen
     try {
       final context = navigatorKey.currentContext;

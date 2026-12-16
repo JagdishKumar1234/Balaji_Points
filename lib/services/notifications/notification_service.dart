@@ -449,7 +449,7 @@ class NotificationService {
               'timestamp': FieldValue.serverTimestamp(),
               'winnerName': winnerName,
               'pointsWon': pointsWon,
-              'screen': '/daily-spin',
+              'screen': '/',
             },
           );
           successCount++;

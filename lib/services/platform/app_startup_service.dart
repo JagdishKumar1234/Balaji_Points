@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:balaji_points/core/logger.dart';
@@ -5,6 +7,7 @@ import 'package:balaji_points/services/platform/app_update_service.dart';
 import 'package:balaji_points/services/notifications/fcm_service.dart';
 import 'package:balaji_points/services/notifications/local_notification_service.dart';
 import 'package:balaji_points/services/auth/session_service.dart';
+import 'package:balaji_points/services/festival/festival_app_icon_service.dart';
 import 'package:balaji_points/services/user/user_migration_service.dart';
 
 class AppStartupService {
@@ -14,17 +17,21 @@ class AppStartupService {
     FCMService? fcmService,
     SessionService? sessionService,
     LocalNotificationService? notificationService,
+    FestivalAppIconService? festivalAppIconService,
   }) : _updateService = updateService ?? AppUpdateService(),
        _migrationService = migrationService ?? UserMigrationService(),
        _fcmService = fcmService ?? FCMService(),
        _sessionService = sessionService ?? SessionService(),
-       _notificationService = notificationService ?? LocalNotificationService();
+       _notificationService = notificationService ?? LocalNotificationService(),
+       _festivalAppIconService =
+           festivalAppIconService ?? FestivalAppIconService();
 
   final AppUpdateService _updateService;
   final UserMigrationService _migrationService;
   final FCMService _fcmService;
   final SessionService _sessionService;
   final LocalNotificationService _notificationService;
+  final FestivalAppIconService _festivalAppIconService;
 
   /// Check for blocking updates only (must complete before navigation)
   Future<bool> checkForBlockingUpdate(BuildContext context) async {
@@ -35,6 +42,7 @@ class AppStartupService {
 
   /// Run non-blocking startup tasks in background (doesn't block navigation)
   Future<void> runBackgroundStartupTasks(BuildContext context) async {
+    unawaited(_refreshFestivalAppIcon());
     try {
       // Notify admin/carpenter about new version (non-blocking)
       // Use timeout to prevent hang on slow network
@@ -50,6 +58,16 @@ class AppStartupService {
     } catch (e) {
       // Background tasks failing shouldn't crash the app
       AppLogger.error('Background startup tasks failed', e);
+    }
+  }
+
+  Future<void> _refreshFestivalAppIcon() async {
+    try {
+      await _festivalAppIconService
+          .refresh()
+          .timeout(const Duration(seconds: 8));
+    } catch (error, stackTrace) {
+      AppLogger.error('Festival app icon refresh failed', error, stackTrace);
     }
   }
 

@@ -11,9 +11,10 @@
  *  6. onMemberSignUp             – mark a new member sign-up pending + push the branch admin
  *  7. reviewMemberAccount        – the member's branch admin approves or rejects a sign-up
  *  8. onDailyWinnerCreated       – push the spin winner and the rest of their group
- *  9. spinReminder               – 6 PM IST: remind branch admins of draws not done
- * 10. deleteMemberAccount        – branch admin deletes a member with their data
- * 11. changeMemberBranchRole     – branch admin fixes a member's branch / role
+ *  9. spinReminder               – 9 PM IST: remind branch admins of pending bills
+ * 10. dailySpinScheduler         – configured automatic draws, Asia/Kolkata
+ * 11. deleteMemberAccount        – branch admin deletes a member with their data
+ * 12. changeMemberBranchRole     – branch admin fixes a member's branch / role
  *
  * Branch-isolation contract (applied in every trigger that touches user data):
  *   bill.branchId  must equal  user.branchId
@@ -26,7 +27,7 @@ const {onCall, HttpsError} = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 // Modular import: `admin.firestore.FieldValue` is undefined in the local
 // Functions emulator, which made every write with a timestamp crash there.
-const {FieldValue, Timestamp} = require("firebase-admin/firestore");
+const {FieldValue, FieldPath, Timestamp} = require("firebase-admin/firestore");
 
 admin.initializeApp();
 
@@ -41,6 +42,10 @@ const memberDelete = require("./member_delete");
 const memberMove = require("./member_move");
 const broadcast = require("./role_broadcast");
 const spinJobs = require("./spin_jobs");
+const spinLogic = require("./spin_logic");
+const festivalLogic = require("./festival_logic");
+const festivalAdmin = require("./festival_admin");
+const festivalJobs = require("./festival_jobs");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 
 /**
@@ -1447,16 +1452,249 @@ exports.onDailyWinnerCreated = onDocumentCreated(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 9. spinReminder – every evening, branch admins hear about groups that have
-//    qualified members (a bill approved today) but no draw yet.
+// 9. spinReminder – 9 PM IST: remind branch admins about today's pending bills.
 // ─────────────────────────────────────────────────────────────────────────────
 exports.spinReminder = onSchedule(
-    {schedule: "0 18 * * *", timeZone: "Asia/Kolkata"},
+    {schedule: "0 21 * * *", timeZone: "Asia/Kolkata"},
     async () => {
-      const res = await spinJobs.sendSpinReminders(db, admin.messaging());
-      console.log("[spinReminder]", JSON.stringify(res));
+      const res = await spinJobs.sendPendingBillReminders(
+          db, admin.messaging());
+      console.log("[billApprovalReminder]", JSON.stringify(res));
     },
 );
+
+/**
+ * Runs branch-configured automatic draws at five-minute intervals. Branch
+ * settings choose the exact India-time slot; the draw itself is idempotent.
+ */
+exports.dailySpinScheduler = onSchedule(
+    {schedule: "*/5 * * * *", timeZone: "Asia/Kolkata"},
+    async () => {
+      const res = await spinJobs.runScheduledDraws(db);
+      console.log("[dailySpinScheduler]", JSON.stringify(res));
+    },
+);
+
+exports.getFestivalDraft = onCall(async (request) => {
+  await requireSuperAdmin(request);
+  const year = Number(request.data && request.data.year);
+  if (!festivalLogic.isValidYear(year)) {
+    throw new HttpsError("invalid-argument", "Choose a valid calendar year.");
+  }
+  const storedDraft = await festivalAdmin.getDraft(db, year);
+  const draft = {
+    year,
+    status: storedDraft.status || "draft",
+    revision: storedDraft.revision || 0,
+    dates: storedDraft.dates || {},
+  };
+  const catalog = festivalLogic.FESTIVALS.map((festival) => ({
+    ...festival,
+    automaticDate: festival.dateRule.type === "annual" ? null :
+      festivalLogic.resolveDateRule(year, festival.dateRule),
+  }));
+  return {catalog, draft};
+});
+
+exports.saveFestivalDraft = onCall(async (request) => {
+  const actorId = await requireSuperAdmin(request);
+  const year = Number(request.data && request.data.year);
+  if (!festivalLogic.isValidYear(year)) {
+    throw new HttpsError("invalid-argument", "Choose a valid calendar year.");
+  }
+  try {
+    return await festivalAdmin.saveDraft(
+        db, year, request.data && request.data.dates, actorId);
+  } catch (error) {
+    if (error instanceof festivalLogic.FestivalValidationError) {
+      throw new HttpsError("invalid-argument", error.message);
+    }
+    throw error;
+  }
+});
+
+exports.publishFestivalCalendar = onCall(async (request) => {
+  const actorId = await requireSuperAdmin(request);
+  const year = Number(request.data && request.data.year);
+  if (!festivalLogic.isValidYear(year)) {
+    throw new HttpsError("invalid-argument", "Choose a valid calendar year.");
+  }
+  try {
+    return await festivalAdmin.publishCalendar(db, year, actorId);
+  } catch (error) {
+    if (error instanceof festivalLogic.FestivalValidationError) {
+      throw new HttpsError("failed-precondition", error.message);
+    }
+    throw error;
+  }
+});
+
+exports.festivalNotificationScheduler = onSchedule(
+    {schedule: "*/15 8-12 * * *", timeZone: "Asia/Kolkata"},
+    async () => {
+      const result = await festivalJobs.dispatchFestivalNotifications(
+          db, admin.messaging());
+      console.log("[festivalNotificationScheduler]", JSON.stringify(result));
+    },
+);
+
+exports.onFestivalTopicTokenChanged = onDocumentWritten(
+    "users/{userId}",
+    async (event) => {
+      const before = event.data.before.exists ?
+        event.data.before.data().fcmToken : "";
+      const eventAfter = event.data.after.exists ?
+        event.data.after.data().fcmToken : "";
+      if (before === eventAfter) return;
+      const currentUser = await db.collection("users")
+          .doc(event.params.userId).get();
+      const after = currentUser.exists ? currentUser.data().fcmToken : "";
+      const result = await festivalJobs.syncAllUsersTopic(
+          admin.messaging(), before, after);
+      if (result.changed) {
+        console.log(`[festivalTopic] ${event.params.userId}`,
+            JSON.stringify(result));
+      }
+    },
+);
+
+exports.syncFestivalTopicMembers = onCall(
+    {timeoutSeconds: 540, memory: "512MiB"},
+    async (request) => {
+      await requireSuperAdmin(request);
+      const tokens = [];
+      let query = db.collection("users")
+          .orderBy(FieldPath.documentId())
+          .limit(500);
+      while (query) {
+        const snapshot = await query.get();
+        if (snapshot.empty) break;
+        for (const user of snapshot.docs) {
+          const token = user.data().fcmToken;
+          if (typeof token === "string" && token.trim()) tokens.push(token);
+        }
+        if (snapshot.size < 500) break;
+        query = db.collection("users")
+            .orderBy(FieldPath.documentId())
+            .startAfter(snapshot.docs[snapshot.docs.length - 1])
+            .limit(500);
+      }
+      return await festivalJobs.subscribeTokens(admin.messaging(), tokens);
+    },
+);
+
+/**
+ * Branch admins can configure their own spin schedule and categories;
+ * super admins can configure any existing branch.
+ * @param {object} request - Callable request.
+ * @param {string} branchId - Branch document ID.
+ * @return {Promise<object>} Saved settings.
+ */
+async function requireSpinAdmin(request, branchId) {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Sign in to manage daily spins.");
+  }
+  const profile = await db.collection("users").doc(request.auth.uid).get();
+  const user = profile.data() || {};
+  const isSuperAdmin = user.role === "super_admin" &&
+      String(user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL;
+  const isBranchAdmin = user.role === "admin" &&
+      String(user.branchId || "").trim() === branchId;
+  if (!profile.exists || (!isSuperAdmin && !isBranchAdmin)) {
+    throw new HttpsError("permission-denied", "Branch admin access required.");
+  }
+  const branch = await db.collection("branches").doc(branchId).get();
+  if (!branch.exists) {
+    throw new HttpsError("not-found", "The selected branch was not found.");
+  }
+  return {uid: request.auth.uid, isSuperAdmin};
+}
+
+exports.updateDailySpinSettings = onCall(async (request) => {
+  const branchId = String(request.data && request.data.branchId || "").trim();
+  if (!branchId) {
+    throw new HttpsError("invalid-argument", "Choose a branch.");
+  }
+  await requireSpinAdmin(request, branchId);
+  const input = request.data.settings || {};
+  const validateGroup = (group) => {
+    if (!group || typeof group.enabled !== "boolean" ||
+        !["automatic", "manual"].includes(group.mode) ||
+        !Number.isInteger(group.minEligible) ||
+        group.minEligible < 1 || group.minEligible > 1000) {
+      throw new HttpsError("invalid-argument",
+          "Check each category's enabled state, mode, and minimum.");
+    }
+    return {
+      enabled: group.enabled,
+      mode: group.mode,
+      minEligible: group.minEligible,
+    };
+  };
+  const spinTime = String(input.spinTime || "");
+  if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(spinTime) ||
+      Number(spinTime.split(":")[1]) % 5 !== 0) {
+    throw new HttpsError("invalid-argument",
+        "Choose a spin time in five-minute intervals.");
+  }
+  const settings = {
+    spinTime,
+    trade: validateGroup(input.trade),
+    professional: validateGroup(input.professional),
+    rewardMode: "none",
+    updatedAt: FieldValue.serverTimestamp(),
+    updatedBy: request.auth.uid,
+  };
+  await db.collection("spin_settings").doc(branchId).set(settings);
+  return {branchId, ...spinLogic.settingsForBranch(settings)};
+});
+
+exports.conductDailySpin = onCall(async (request) => {
+  const data = request.data || {};
+  const branchId = String(data.branchId || "").trim();
+  const group = String(data.group || "").trim();
+  if (!branchId || !["trade", "professional"].includes(group)) {
+    throw new HttpsError("invalid-argument", "Choose a valid branch and group.");
+  }
+  const actor = await requireSpinAdmin(request, branchId);
+  const configDoc = await db.collection("spin_settings").doc(branchId).get();
+  const settings = spinLogic.settingsForBranch(
+      configDoc.exists ? configDoc.data() : {});
+  const category = settings[group];
+  if (!category.enabled) {
+    throw new HttpsError("failed-precondition",
+        "This spin category is currently disabled.");
+  }
+  if (category.mode !== "manual") {
+    throw new HttpsError("failed-precondition",
+        "This category is scheduled for automatic drawing.");
+  }
+  const now = new Date();
+  const date = spinLogic.timestampDayKey(now);
+  if (data.date && data.date !== date) {
+    throw new HttpsError("failed-precondition",
+        "The app date does not match today's India date. Refresh and retry.");
+  }
+  if (spinLogic.isSundayInIndia(now)) {
+    const sundaySkipId =
+        `${branchId}_${group}_${date}_skip_sunday_manual_${actor.uid}`;
+    await db.collection("spin_history").doc(sundaySkipId).set({
+      branchId, group, date, status: "skipped", reason: "sunday",
+      eligibleCount: 0, minEligible: category.minEligible,
+      source: "manual", actorId: actor.uid,
+      createdAt: FieldValue.serverTimestamp(),
+    }, {merge: true});
+    return {status: "skipped", reason: "sunday"};
+  }
+  return spinJobs.conductSpin(db, {
+    branchId,
+    group,
+    date,
+    minEligible: category.minEligible,
+    source: "manual",
+    actorId: actor.uid,
+  });
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 9. deleteMemberAccount  –  admin permanently deletes a member account

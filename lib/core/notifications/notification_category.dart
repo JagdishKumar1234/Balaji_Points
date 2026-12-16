@@ -83,6 +83,7 @@ enum NotificationCategory {
       case 'offerRedeemed':
         return offer;
       case 'greeting':
+      case 'festivalGreeting':
         return festival;
       case 'accountApproved':
         return account;

@@ -1707,9 +1707,61 @@
   "groupProfessionalShort": "आर्किटेक्ट और इंजीनियर",
   "rankOfTotal": "{total} में से रैंक {rank}",
   "membersInYourGroup": "आपके ग्रुप में {count} सदस्य · आपकी ब्रांच",
-  "spinGroupDoneToday": "इस ग्रुप का आज का ड्रॉ हो चुका है",
+  "spinGroupDoneToday": "ऑटोमैटिक ड्रॉ शेड्यूल है या आज का ड्रॉ पूरा हो चुका है",
   "spinGroupHint": "हर ग्रुप का अपना ड्रॉ, दिन में एक बार",
-  "spinNoQualifiedToday": "आज कोई योग्य सदस्य नहीं। सदस्य का आज कम से कम एक बिल अप्रूव होना चाहिए।",
+  "spinNoQualifiedToday": "आज के ड्रॉ के लिए पर्याप्त योग्य प्रतिभागी नहीं हैं।",
+  "spinSettingsTitle": "दैनिक स्पिन सेटिंग",
+  "spinSettingsAction": "स्पिन सेटिंग",
+  "spinAutomaticDrawTime": "ऑटोमैटिक ड्रॉ का समय: {time}",
+  "@spinAutomaticDrawTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "spinDrawMode": "ड्रॉ मोड",
+  "spinModeAutomatic": "ऑटोमैटिक",
+  "spinModeManual": "एडमिन द्वारा",
+  "spinMinimumEligibleUsers": "न्यूनतम योग्य उपयोगकर्ता",
+  "spinMinimumStatus": "न्यूनतम: {minimum} · योग्य: {eligible}",
+  "@spinMinimumStatus": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "eligible": {
+        "type": "String"
+      }
+    }
+  },
+  "spinMinimumError": "प्रतिभागियों की संख्या 1 से 1000 के बीच होनी चाहिए।",
+  "spinRewardNotConfigured": "इनाम: अभी तय नहीं है",
+  "spinSettingsSaved": "दैनिक स्पिन सेटिंग सहेजी गई।",
+  "spinSelectBranchSettings": "स्पिन सेटिंग बदलने से पहले ब्रांच चुनें।",
+  "spinMinimumNotMet": "कम से कम {minimum} योग्य उपयोगकर्ता आवश्यक हैं।",
+  "@spinMinimumNotMet": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "spinSkippedHistory": "छूटे हुए ड्रॉ",
+  "spinNoSkippedHistory": "इस महीने कोई ड्रॉ नहीं छूटा।",
+  "spinSkippedSunday": "रविवार — स्पिन बंद है",
+  "spinSkippedMinimum": "न्यूनतम प्रतिभागी पूरे नहीं हुए",
+  "spinSkippedCount": "{eligible} योग्य / {minimum} आवश्यक",
+  "@spinSkippedCount": {
+    "placeholders": {
+      "eligible": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
   "todaySalesValue": "आज की बिक्री {amount}",
   "groupSalesToday": "{count} योग्य · आज {amount} बिक्री",
   "todaysWinnerYourGroup": "आज का विजेता · {group}",
@@ -1918,5 +1970,22 @@
   "deleteAccountDone": "आपका अकाउंट डिलीट हो गया है।",
   "deleteAccountWrongPin": "गलत PIN। फिर से कोशिश करें।",
   "deleteAccountLocked": "कई बार गलत PIN डाला गया। 15 मिनट बाद फिर कोशिश करें।",
-  "deleteAccountFailed": "अकाउंट डिलीट नहीं हो सका। इंटरनेट जांचें और फिर से कोशिश करें।"
+  "deleteAccountFailed": "अकाउंट डिलीट नहीं हो सका। इंटरनेट जांचें और फिर से कोशिश करें।",
+  "deleteAccountPendingBody": "इससे आपका अकाउंट अनुरोध रद्द हो जाएगा और आपकी दी गई जानकारी हमेशा के लिए डिलीट हो जाएगी। इसे वापस नहीं लाया जा सकता।",
+  "deleteAccountPasswordLabel": "पुष्टि के लिए अपना पासवर्ड डालें",
+  "deleteAccountWrongPassword": "गलत पासवर्ड। फिर से कोशिश करें।",
+  "deleteAccountTooManyTries": "बहुत बार कोशिश की गई। कुछ देर बाद फिर कोशिश करें।",
+  "superAdminBranchUserSummaryTitle": "शाखा के अनुसार उपयोगकर्ता",
+  "superAdminBranchUserSummaryPlatformNote": "iOS और Android की संख्या हर खाते के लिए अंतिम बार सहेजे गए प्लेटफ़ॉर्म पर आधारित है।",
+  "superAdminBranchSummaryLoadError": "उपयोगकर्ता सारांश लोड नहीं हो सका।",
+  "superAdminSummaryCarpenters": "बढ़ई",
+  "superAdminSummaryInteriorDesigners": "इंटीरियर डिज़ाइनर",
+  "superAdminSummaryEngineers": "इंजीनियर",
+  "superAdminSummaryArchitects": "आर्किटेक्ट",
+  "superAdminSummaryBranchAdmins": "शाखा एडमिन",
+  "superAdminSummaryIosUsers": "iOS उपयोगकर्ता",
+  "superAdminSummaryAndroidUsers": "Android उपयोगकर्ता",
+  "superAdminSummaryTotal": "कुल",
+  "superAdminStatistics": "आंकड़े",
+  "superAdminStatisticsShort": "आंकड़े"
 }

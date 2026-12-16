@@ -133,7 +133,7 @@ Smaller checks (not blockers):
 
 Tracking: **No** (no ads, no cross-app tracking, no ATT prompt).
 
-**App Review notes template:**
+**App Review notes:** superseded on 2026-12-13 by `docs/app_review_reply.md` (the full answer to Apple's 2.1 request; paste it into Notes). The older template below says "Explore as guest"; the button is "Continue as guest".
 ```
 Balaji Points is a loyalty app for customers (carpenters, interior designers,
 architects, engineers) of Sri Balaji Plywood and Hardware stores in Tamil Nadu.

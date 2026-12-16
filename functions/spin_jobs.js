@@ -3,7 +3,9 @@
  * test script. Takes Firestore and Messaging so both can call it.
  */
 const {FieldValue} = require("firebase-admin/firestore");
+const {randomInt} = require("node:crypto");
 const spin = require("./spin_notify");
+const logic = require("./spin_logic");
 const {chunk} = require("./role_broadcast");
 
 const DEAD_TOKEN_CODES = new Set([
@@ -106,7 +108,7 @@ async function notifySpinResult(db, messaging, docId, rec) {
   const audience = spin.splitAudience(
       users.docs.map((d) => ({id: d.id, data: d.data()})), group, winnerId);
   const data = {category: "dailySpin", screen: "/notifications",
-    prizeId: String(rec.prizeId || ""), date: String(rec.date || "")};
+    date: String(rec.date || "")};
 
   const result = {winner: 0, others: 0, otherMembers: audience.otherIds.length};
   const dead = new Set();
@@ -221,4 +223,210 @@ async function sendSpinReminders(db, messaging, opts = {}) {
   return out;
 }
 
-module.exports = {notifySpinResult, sendSpinReminders};
+/**
+ * Collects today's approved-bill participants and records a single winner.
+ * Firestore transaction is the idempotency boundary for manual and scheduled
+ * invocations alike.
+ * @param {object} db - Firestore.
+ * @param {{branchId: string, group: string, date: string,
+ *   minEligible: number, source: string, actorId?: string}} options - Draw.
+ * @return {Promise<object>} Draw status and winner summary when completed.
+ */
+async function conductSpin(db, options) {
+  const {branchId, group, date, minEligible, source, actorId} = options;
+  const [bills, users] = await Promise.all([
+    db.collection("bills").where("branchId", "==", branchId)
+        .where("status", "==", "approved")
+        .where("approvedDate", "==", date).get(),
+    db.collection("users").where("branchId", "==", branchId).get(),
+  ]);
+  const usersById = new Map(users.docs.map((doc) => [doc.id, doc.data()]));
+  const candidates = logic.eligibleCandidates(
+      bills.docs.map((doc) => doc.data()), usersById, branchId, group, date);
+  const docId = `${branchId}_${group}_${date}`;
+  const winnerRef = db.collection("daily_winners").doc(docId);
+  const historyRef = db.collection("spin_history").doc(docId);
+  const eligibilityRef = db.collection("spin_eligibility").doc(docId);
+  const capturedAt = FieldValue.serverTimestamp();
+
+  if (candidates.length < minEligible) {
+    const skipId = `${docId}_skip_${source}_${actorId || "system"}`;
+    await createOnce(db.collection("spin_history").doc(skipId), {
+      branchId, group, date, status: "skipped",
+      reason: "minimum_not_met", eligibleCount: candidates.length,
+      minEligible, source, actorId: actorId || null,
+      createdAt: capturedAt,
+    });
+    await eligibilityRef.set({
+      branchId, group, date, status: "skipped",
+      eligibleCount: candidates.length,
+      minEligible,
+      eligibleUserIds: candidates.map((candidate) => candidate.userId),
+      capturedAt,
+    });
+    return {
+      status: "skipped",
+      reason: "minimum_not_met",
+      eligibleCount: candidates.length,
+      minEligible,
+    };
+  }
+
+  const selected = candidates[randomInt(candidates.length)];
+  const winner = {
+    branchId,
+    group,
+    date,
+    role: selected.role,
+    carpenterId: selected.userId,
+    carpenterName: selected.name,
+    carpenterPhoto: selected.photo,
+    billsCount: selected.billsCount,
+    todaySales: selected.todaySales,
+    eligibleCount: candidates.length,
+    minEligible,
+    source,
+    timestamp: capturedAt,
+  };
+  const created = await db.runTransaction(async (transaction) => {
+    const existing = await transaction.get(winnerRef);
+    if (existing.exists) return false;
+    transaction.create(winnerRef, winner);
+    transaction.set(historyRef, {...winner, status: "completed"});
+    transaction.set(db.collection("spin_results").doc(docId), winner);
+    transaction.set(db.collection("daily_prize_winners").doc(docId), winner);
+    transaction.set(eligibilityRef, {
+      branchId, group, date, status: "completed",
+      eligibleCount: candidates.length,
+      minEligible,
+      eligibleUserIds: candidates.map((candidate) => candidate.userId),
+      capturedAt,
+    });
+    return true;
+  });
+  if (!created) return {status: "already_drawn"};
+  return {status: "completed", winner};
+}
+
+/**
+ * Executes any branch/category configured for automatic drawing at its
+ * configured five-minute time slot.
+ * @param {object} db - Firestore.
+ * @param {object} opts - Optional test clock.
+ * @return {Promise<Array<object>>} Per-category outcomes.
+ */
+async function runScheduledDraws(db, opts = {}) {
+  const now = opts.now || new Date();
+  const date = spin.istDayKey(now);
+  const branches = opts.branchIds ?
+    opts.branchIds.map((id) => ({id})) :
+    (await db.collection("branches").get()).docs
+        .filter((doc) => doc.data().isActive !== false);
+  const outcomes = [];
+  for (const branch of branches) {
+    const branchId = branch.id;
+    const settingsDoc = await db.collection("spin_settings").doc(branchId).get();
+    const settings = logic.settingsForBranch(
+        settingsDoc.exists ? settingsDoc.data() : {});
+    if (!logic.isConfiguredTime(now, settings.spinTime)) continue;
+
+    for (const group of ["trade", "professional"]) {
+      const config = settings[group];
+      if (!config.enabled || config.mode !== "automatic") continue;
+      if (logic.isSundayInIndia(now)) {
+        const skipId = `${branchId}_${group}_${date}_skip_sunday`;
+        await createOnce(db.collection("spin_history").doc(skipId), {
+          branchId, group, date, status: "skipped", reason: "sunday",
+          eligibleCount: 0, minEligible: config.minEligible,
+          source: "automatic", createdAt: FieldValue.serverTimestamp(),
+        });
+        outcomes.push({branchId, group, status: "skipped", reason: "sunday"});
+        continue;
+      }
+      const result = await conductSpin(db, {
+        branchId, group, date, minEligible: config.minEligible,
+        source: "automatic",
+      });
+      outcomes.push({branchId, group, ...result});
+    }
+  }
+  return outcomes;
+}
+
+/**
+ * Sends the 9 PM reminder only to branch admins who still have bills submitted
+ * today awaiting approval.
+ * @param {object} db - Firestore.
+ * @param {object} messaging - Messaging.
+ * @param {object} opts - Optional test clock and branch IDs.
+ * @return {Promise<Array<object>>} Per-branch reminder counts.
+ */
+async function sendPendingBillReminders(db, messaging, opts = {}) {
+  const date = spin.istDayKey(opts.now || new Date());
+  const branches = opts.branchIds ?
+    opts.branchIds.map((id) => ({id})) :
+    (await db.collection("branches").get()).docs
+        .filter((doc) => doc.data().isActive !== false);
+  const results = [];
+  for (const branch of branches) {
+    const [bills, users] = await Promise.all([
+      db.collection("bills").where("branchId", "==", branch.id)
+          .where("status", "==", "pending").get(),
+      db.collection("users").where("branchId", "==", branch.id).get(),
+    ]);
+    const pendingToday = bills.docs.filter((doc) =>
+      logic.timestampDayKey(doc.data().createdAt) === date);
+    if (pendingToday.length === 0) continue;
+
+    const admins = users.docs.filter((doc) => doc.data().role === "admin");
+    const tokens = [...new Set(admins.map((doc) => doc.data().fcmToken)
+        .filter((token) => typeof token === "string" && token))];
+    const logRef = db.collection("notification_logs")
+        .doc(`billApprovalReminder_${branch.id}_${date}`);
+    const created = await createOnce(logRef, {
+      userId: "branch_admins",
+      type: "billApprovalReminder",
+      isBroadcast: true,
+      branchId: branch.id,
+      title: "Pending bills need approval",
+      body: "Please approve all of today's pending bills.",
+      pendingBills: pendingToday.length,
+      data: {section: "bills", date},
+      sentAt: FieldValue.serverTimestamp(),
+      pushStatus: tokens.length ? "sending" : "no_token",
+    });
+    if (!created) continue;
+
+    const pushed = await pushAll(messaging, tokens, {
+      title: "Pending bills need approval",
+      body: "Please approve all of today's pending bills.",
+    }, {
+      type: "billApprovalReminder",
+      section: "bills",
+      screen: "/notifications",
+      logId: logRef.id,
+    });
+    await logRef.update({
+      pushStatus: pushed.sent ? "sent" : "failed",
+      pushSent: pushed.sent,
+      pushFailed: pushed.failed,
+      pendingBills: pendingToday.length,
+    });
+    await dropDeadTokens(db, admins, pushed.dead);
+    results.push({
+      branchId: branch.id,
+      pendingBills: pendingToday.length,
+      admins: tokens.length,
+      pushed: pushed.sent,
+    });
+  }
+  return results;
+}
+
+module.exports = {
+  notifySpinResult,
+  sendSpinReminders,
+  conductSpin,
+  runScheduledDraws,
+  sendPendingBillReminders,
+};

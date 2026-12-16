@@ -1,4 +1,5 @@
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 /// Admin actions on a member account that must run on the server.
 class MemberAccountService {
@@ -36,6 +37,38 @@ class MemberAccountService {
         .call(<String, dynamic>{
           if (phone != null && pin != null) ...{'phone': phone, 'pin': pin},
         });
+  }
+
+  /// Delete my account from the waiting / rejected screen, where nobody is
+  /// signed in. An email member confirms with [email] and [password]: they
+  /// are signed in just for the call and signed out again whatever happens.
+  /// A PIN member sends [phone] and [pin], checked on the server.
+  /// Wrong passwords throw [FirebaseAuthException]; wrong PINs throw
+  /// [FirebaseFunctionsException] like [deleteMyAccount].
+  Future<void> deleteUnapprovedAccount({
+    String? email,
+    String? password,
+    String? phone,
+    String? pin,
+    FirebaseAuth? auth,
+  }) async {
+    if (phone != null && pin != null) {
+      await deleteMyAccount(phone: phone, pin: pin);
+      return;
+    }
+    final firebaseAuth = auth ?? FirebaseAuth.instance;
+    await firebaseAuth.signInWithEmailAndPassword(
+      email: (email ?? '').trim(),
+      // Passwords are case- and space-sensitive: sent exactly as typed.
+      password: password ?? '',
+    );
+    try {
+      await deleteMyAccount();
+    } finally {
+      try {
+        await firebaseAuth.signOut();
+      } catch (_) {}
+    }
   }
 
   /// Moves the member `users/{userId}` to [branchId] and/or [role] (one of

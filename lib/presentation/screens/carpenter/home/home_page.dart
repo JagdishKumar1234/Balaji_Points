@@ -36,6 +36,7 @@ import 'package:balaji_points/presentation/screens/carpenter/home/widgets/home_s
 import 'package:balaji_points/presentation/screens/carpenter/home/widgets/home_feature_highlights.dart';
 import 'package:balaji_points/presentation/screens/carpenter/home/widgets/home_hero_card.dart';
 import 'package:balaji_points/presentation/screens/carpenter/home/widgets/home_greeting_banner.dart';
+import 'package:balaji_points/presentation/screens/carpenter/home/widgets/festival_greeting_card.dart';
 import 'package:balaji_points/presentation/screens/carpenter/home/widgets/home_top_carpenters.dart';
 import 'package:balaji_points/presentation/widgets/carpenter/carpenter_top_nav_bar.dart';
 import 'package:balaji_points/presentation/widgets/carpenter/offers_carousel.dart';
@@ -339,7 +340,7 @@ class _HomePageState extends ConsumerState<HomePage>
                     // Hidden while the branch's Diwali celebration is on.
                     if (!celebrationEnabled) const HomeAddBillCard(),
 
-                    const SizedBox(height: AppSpacing.md),
+                    const FestivalGreetingCard(),
 
                     // Offers
                     if (homeState.offersLoading ||

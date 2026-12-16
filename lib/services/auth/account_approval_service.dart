@@ -12,6 +12,8 @@ class AccountGate {
     this.branchName = '',
     this.branchPhone = '',
     this.rejectReason = '',
+    this.email = '',
+    this.pinPhone = '',
   });
 
   /// [AccountApproval.pending] or [AccountApproval.rejected].
@@ -20,7 +22,31 @@ class AccountGate {
   final String branchPhone;
   final String rejectReason;
 
+  /// The email this person just signed up or signed in with (email and
+  /// password), so Delete my account only asks for the password.
+  final String email;
+
+  /// The phone this person just signed in with by PIN, so Delete my account
+  /// only asks for the PIN.
+  final String pinPhone;
+
   bool get isRejected => status == AccountApproval.rejected;
+
+  /// Whether the waiting screen can offer Delete my account: only when we
+  /// know how to ask this person to confirm who they are (App Store rule
+  /// 5.1.1(v)). Not after a Google sign-in or a saved session.
+  bool get canDelete => email.isNotEmpty || pinPhone.isNotEmpty;
+
+  /// This gate, with how the person signed in.
+  AccountGate withSignIn({String email = '', String pinPhone = ''}) =>
+      AccountGate(
+        status: status,
+        branchName: branchName,
+        branchPhone: branchPhone,
+        rejectReason: rejectReason,
+        email: email.trim(),
+        pinPhone: pinPhone.trim(),
+      );
 }
 
 /// What happens when someone tries to register a phone number.

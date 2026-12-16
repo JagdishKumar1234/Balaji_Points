@@ -1,7 +1,4 @@
-import 'dart:math';
-
 import 'package:balaji_points/core/points/leaderboard_group.dart';
-import 'package:balaji_points/core/spin/spin_prizes.dart';
 import 'package:balaji_points/services/spin/daily_spin_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,16 +91,8 @@ void main() {
     expect(list, isEmpty);
   });
 
-  test('two spins a day: one per group, and each only once', () async {
-    final spin = DailySpinService(firestore: db, random: Random(1));
-    final w1 = await spin.spin(
-      branchId: 'b1',
-      group: LeaderboardGroup.trade,
-      date: _today,
-    );
-    expect(['i1', 'c1', 'old'], contains(w1!.winner.userId));
-
-    // Group 1 is done for today, group 2 is not blocked.
+  test('only admin-manual categories expose a draw action', () async {
+    final spin = DailySpinService(firestore: db);
     expect(
       await spin.canSpin(
         branchId: 'b1',
@@ -111,80 +100,29 @@ void main() {
         date: _today,
       ),
       isFalse,
+      reason: 'trade draws are automatic by default',
     );
-    expect(
-      await spin.spin(
-        branchId: 'b1',
-        group: LeaderboardGroup.trade,
-        date: _today,
-      ),
-      isNull,
-    );
-    final w2 = await spin.spin(
-      branchId: 'b1',
-      group: LeaderboardGroup.professional,
-      date: _today,
-    );
-    expect(['a1', 'e1'], contains(w2!.winner.userId));
-
-    // Branch 2 is not blocked by branch 1.
     expect(
       await spin.canSpin(
-        branchId: 'b2',
-        group: LeaderboardGroup.trade,
+        branchId: 'b1',
+        group: LeaderboardGroup.professional,
         date: _today,
       ),
       isTrue,
+      reason: 'admin can run the category to record a minimum-threshold skip',
     );
-
-    final day1 = await db
-        .collection('daily_winners')
-        .doc('b1_trade_$_today')
-        .get();
-    expect(day1.data()!['carpenterId'], w1.winner.userId);
-    expect(day1.data()!['group'], 'trade');
-    // The wheel prize is saved with the winner, for the member home card.
-    expect(day1.data()!['prizeId'], w1.prize.id);
-    expect(day1.data()!['prizeName'], w1.prize.name);
-    expect(spinPrizeById(day1.data()!['prizeId'] as String?), w1.prize);
-    final day2 = await db
-        .collection('daily_winners')
-        .doc('b1_professional_$_today')
-        .get();
-    expect(day2.data()!['carpenterId'], w2.winner.userId);
-    expect(day2.data()!['prizeId'], w2.prize.id);
-    // No group-less legacy doc is written.
-    expect(
-      (await db.collection('daily_winners').doc('b1_$_today').get()).exists,
-      isFalse,
-    );
-    final history = (await db.collection('daily_prize_winners').get()).docs;
-    expect(history.length, 2);
-    expect(
-      history.map((d) => d.data()['prizeId']),
-      containsAll([w1.prize.id, w2.prize.id]),
-    );
+    expect((await spin.settings(branchId: 'b1')).professional.minEligible, 5);
   });
 
-  test('a group with nobody qualified cannot spin a winner', () async {
+  test('manual draw can record a skip when nobody is qualified', () async {
     final spin = DailySpinService(firestore: db);
     expect(
-      await spin.spin(
+      await spin.canSpin(
         branchId: 'b2',
         group: LeaderboardGroup.professional,
         date: _today,
       ),
-      isNull,
+      isTrue,
     );
-  });
-
-  test('every prize can be won and is found again by its id', () {
-    expect(spinPrizes.length, 10);
-    expect(spinPrizes.map((p) => p.id).toSet().length, 10);
-    for (final p in spinPrizes) {
-      expect(spinPrizeById(p.id), p);
-    }
-    expect(spinPrizeById(null), isNull);
-    expect(spinPrizeById('old_prize'), isNull);
   });
 }

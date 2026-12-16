@@ -8,6 +8,7 @@ import 'package:balaji_points/core/design/app_colors.dart';
 import 'package:balaji_points/core/design/app_radius.dart';
 import 'package:balaji_points/core/design/app_typography.dart';
 import 'package:balaji_points/presentation/widgets/shared/app_text.dart';
+import 'package:balaji_points/presentation/widgets/admin/skipped_spin_history.dart';
 import 'package:intl/intl.dart';
 import 'package:balaji_points/core/points/leaderboard_group.dart';
 import 'package:balaji_points/presentation/widgets/shared/group_labels.dart';
@@ -141,7 +142,13 @@ class _DailySpinHistoryScreenState extends State<DailySpinHistoryScreen> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(12),
-              child: _buildCalendarGrid(context),
+              child: Column(
+                children: [
+                  _buildCalendarGrid(context),
+                  const SizedBox(height: 16),
+                  SkippedSpinHistory(group: _group, month: _selectedMonth),
+                ],
+              ),
             ),
           ),
         ],
@@ -158,7 +165,10 @@ class _DailySpinHistoryScreenState extends State<DailySpinHistoryScreen> {
     return StreamBuilder<QuerySnapshot>(
       stream: appFirestore
           .collection('daily_prize_winners')
-          .orderBy('timestamp', descending: true)
+          .where(
+            'branchId',
+            isEqualTo: CurrentBranchService.adminBranchId ?? '__no_branch__',
+          )
           .snapshots(),
       builder: (context, snapshot) {
         // Build spin map for the month

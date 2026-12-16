@@ -16,9 +16,11 @@ import 'package:balaji_points/providers/loading_provider.dart';
 import 'package:balaji_points/core/layout/responsive.dart';
 import 'package:balaji_points/presentation/widgets/shared/responsive_role_navigation.dart';
 import 'package:balaji_points/presentation/screens/super_admin/super_admin_branches_tab.dart';
+import 'package:balaji_points/presentation/screens/super_admin/super_admin_branch_statistics_dialog.dart';
 import 'package:balaji_points/presentation/screens/super_admin/super_admin_create_admin_tab.dart';
 import 'package:balaji_points/presentation/screens/super_admin/super_admin_points_cleanup_tab.dart';
 import 'package:balaji_points/presentation/screens/super_admin/super_admin_roles_tab.dart';
+import 'package:balaji_points/presentation/screens/super_admin/super_admin_festivals_tab.dart';
 import 'package:balaji_points/services/auth/session_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -31,7 +33,7 @@ class SuperAdminPage extends ConsumerStatefulWidget {
 
 class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
     with DoubleTapExitMixin {
-  int _tab = 0; // branches, admins, points, roles, catalogs, guest enquiries
+  int _tab = 0;
 
   /// Tabs shown directly in the phone's bottom bar; the rest are in More.
   static const int _kPhoneTabs = 4;
@@ -72,6 +74,7 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
                 l10n.guestEnquiries,
                 count: open,
               ),
+              item(6, Icons.celebration_outlined, 'Festival calendar'),
               const SizedBox(height: 8),
             ],
           ),
@@ -123,9 +126,15 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
     }, message: l10n.loggingOut);
   }
 
+  Future<void> _showStatistics() => showDialog<void>(
+    context: context,
+    builder: (_) => const SuperAdminBranchStatisticsDialog(),
+  );
+
   @override
   Widget build(BuildContext context) {
     final compactTitle = context.screenWidth < 420;
+    final l10n = AppLocalizations.of(context)!;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -177,9 +186,13 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
           ),
           actions: [
             _ThemeToggleButton(),
+            SuperAdminStatisticsButton(
+              compact: compactTitle,
+              onPressed: _showStatistics,
+            ),
             IconButton(
               icon: const Icon(Icons.logout_rounded),
-              tooltip: AppLocalizations.of(context)!.logout,
+              tooltip: l10n.logout,
               onPressed: _logout,
             ),
           ],
@@ -261,6 +274,11 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
               icon: Icons.mark_email_unread_outlined,
               selectedIcon: Icons.mark_email_unread_rounded,
             ),
+            const RoleNavigationItem(
+              label: 'Festival calendar',
+              icon: Icons.celebration_outlined,
+              selectedIcon: Icons.celebration_rounded,
+            ),
           ],
           selectedIndex: _tab,
           onSelected: (index) => setState(() => _tab = index),
@@ -282,7 +300,8 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
               4 => const CatalogsManagement(),
               // Guest enquiries only (no branch). Members' enquiries go to
               // their own branch admin, not here.
-              _ => const EnquiriesManagement(),
+              5 => const EnquiriesManagement(),
+              _ => const SuperAdminFestivalsTab(),
             },
           ),
         ),

@@ -30,6 +30,42 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/branches/$(branchId)).data.isActive == true;
     }
 
+    function canManageSpinBranch(branchId) {
+      return request.auth != null
+          && (
+            hasConfiguredSuperAdminProfile()
+            || (
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+              && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.branchId == branchId
+            )
+          );
+    }
+
+    function canReadSpinRecord(data) {
+      return request.auth != null
+          && (
+            hasConfiguredSuperAdminProfile()
+            || (
+              data.branchId is string
+              && canManageSpinBranch(data.branchId)
+            )
+            || (
+              data.branchId is string
+              && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+              && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.branchId
+                  == data.branchId
+              && (
+                (data.group == 'trade'
+                  && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '')
+                      in ['', 'carpenter', 'interior_designer'])
+                || (data.group == 'professional'
+                  && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '')
+                      in ['engineer', 'architect'])
+              )
+            )
+          );
+    }
+
     function isActiveSignupRole(roleId) {
       return roleId is string
           && roleId != 'admin'
@@ -386,56 +422,46 @@ service cloud.firestore {
     // DAILY SPINS COLLECTION
     // ============================================
     match /daily_spins/{spinId} {
-      // Allow anyone to read spins
-      // Security: App-level filtering ensures users only see their own spins
-      allow read: if true;
-
-      // Allow creating spin records (carpenters can spin)
-      // Validation: Ensure userId field is present
-      allow create: if request.resource.data.userId != null
-                    && request.resource.data.timestamp != null;
-
-      // Allow admin to update/delete spins (validated at app level)
-      allow update, delete: if true; // App-level validation ensures only admins can modify
+      allow read: if request.auth != null;
+      allow write: if false;
     }
 
     // ============================================
     // DAILY PRIZE WINNERS COLLECTION
     // ============================================
     match /daily_prize_winners/{winnerId} {
-      // Anyone can read winners (for display on home screen, leaderboards)
-      allow read: if true;
-
-      // Allow admin to create winner records (from daily spin)
-      // Validation: Ensure required fields are present
-      allow create: if request.resource.data.carpenterId != null
-                    && request.resource.data.carpenterName != null
-                    && request.resource.data.date != null
-                    && request.resource.data.timestamp != null;
-
-      // Allow admin to update/delete winners (validated at app level)
-      allow update: if request.resource.data.carpenterId != null
-                    && request.resource.data.date != null;
-
-      allow delete: if true; // App-level validation ensures only admins can delete
+      allow read: if canReadSpinRecord(resource.data);
+      allow write: if false;
     }
 
     // ============================================
     // DAILY WINNERS COLLECTION (for easy lookup)
     // ============================================
     match /daily_winners/{date} {
-      // Anyone can read daily winners
-      allow read: if true;
+      allow read: if canReadSpinRecord(resource.data);
+      allow write: if false;
+    }
 
-      // Allow admin to create/update daily winner (one per day)
-      // Validation: Ensure required fields are present
-      allow write: if request.resource.data.carpenterId != null
-                   && request.resource.data.carpenterName != null
-                   && request.resource.data.date != null
-                   && request.resource.data.timestamp != null;
+    match /spin_settings/{branchId} {
+      allow read: if canManageSpinBranch(branchId);
+      allow write: if false;
+    }
 
-      // Allow admin to delete (validated at app level)
-      allow delete: if true; // App-level validation ensures only admins can delete
+    match /spin_history/{historyId} {
+      allow read: if resource.data.branchId is string
+          && canManageSpinBranch(resource.data.branchId);
+      allow write: if false;
+    }
+
+    match /spin_eligibility/{eligibilityId} {
+      allow read: if resource.data.branchId is string
+          && canManageSpinBranch(resource.data.branchId);
+      allow write: if false;
+    }
+
+    match /spin_results/{resultId} {
+      allow read: if canReadSpinRecord(resource.data);
+      allow write: if false;
     }
 
     // ============================================
@@ -626,6 +652,21 @@ service cloud.firestore {
       allow read: if true;
       // Writes only from Firebase Console / Admin SDK (not client apps)
       allow write: if false;
+    }
+
+    // Published festival calendars contain only public greeting content.
+    // PIN-based members may not have Firebase Auth credentials.
+    match /festival_published/{year} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Drafts and delivery logs are managed exclusively by Cloud Functions.
+    match /festival_drafts/{year} {
+      allow read, write: if false;
+    }
+    match /festival_notification_logs/{eventId} {
+      allow read, write: if false;
     }
 
     // Product catalogs: every member can read. Only a branch admin or the

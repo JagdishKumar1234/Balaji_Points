@@ -42,4 +42,12 @@ class DailyWinnerScope {
   /// `YYYY-MM-DD` in local time, as stored on bills and winner records.
   static String dayKey(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// `YYYY-MM-DD` in Asia/Kolkata, matching scheduled Cloud Functions.
+  static String indiaDayKey([DateTime? date]) {
+    final india = (date ?? DateTime.now()).toUtc().add(
+      const Duration(hours: 5, minutes: 30),
+    );
+    return dayKey(india);
+  }
 }

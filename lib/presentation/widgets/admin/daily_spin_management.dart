@@ -5,12 +5,9 @@ import 'package:balaji_points/core/design/app_radius.dart';
 import 'package:balaji_points/core/design/app_typography.dart';
 import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:balaji_points/core/points/leaderboard_group.dart';
-import 'package:balaji_points/core/spin/spin_prizes.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
-import 'package:balaji_points/presentation/widgets/admin/spin/prize_wheel.dart';
 import 'package:balaji_points/presentation/widgets/shared/app_loader.dart';
 import 'package:balaji_points/presentation/widgets/shared/group_labels.dart';
-import 'package:balaji_points/presentation/widgets/shared/spin_prize_image.dart';
 import 'package:balaji_points/services/branch/current_branch_service.dart';
 import 'package:balaji_points/services/branch/daily_winner_scope.dart';
 import 'package:balaji_points/services/spin/daily_spin_service.dart';
@@ -47,7 +44,7 @@ class _DailySpinManagementState extends State<DailySpinManagement>
   double _to = 0;
   late Future<bool> _canSpin = _canSpinToday();
 
-  static String get _today => DailyWinnerScope.dayKey(DateTime.now());
+  static String get _today => DailyWinnerScope.indiaDayKey();
 
   double get _angle =>
       _from + (_to - _from) * Curves.easeOutCubic.transform(_wheel.value);
@@ -69,19 +66,41 @@ class _DailySpinManagementState extends State<DailySpinManagement>
     _canSpin = _canSpinToday();
   });
 
-  /// Turns the wheel several times and stops on [prize]'s slice.
-  Future<void> _turnWheelTo(SpinPrize prize) async {
-    const turn = 2 * math.pi;
-    final slice = PrizeWheel.angleFor(
-      spinPrizes.indexOf(prize),
-      spinPrizes.length,
-    );
-    final current = _angle % turn;
-    final target = (slice % turn + turn) % turn;
-    _from = current;
-    _to = current + 6 * turn + ((target - current) % turn + turn) % turn;
+  Future<void> _animateDraw() async {
+    _from = _angle;
+    _to = _from + 8 * math.pi;
     _wheel.reset();
     await _wheel.forward().orCancel.catchError((_) {});
+  }
+
+  Future<void> _openSettings() async {
+    final l10n = AppLocalizations.of(context)!;
+    final branchId = CurrentBranchService.adminBranchId?.trim() ?? '';
+    if (branchId.isEmpty) {
+      _snack(l10n.spinSelectBranchSettings);
+      return;
+    }
+    try {
+      final current = await _spin.settings(branchId: branchId);
+      if (!mounted) return;
+      final updated = await showDialog<DailySpinSettings>(
+        context: context,
+        builder: (_) => _SpinSettingsDialog(initial: current),
+      );
+      if (updated == null) return;
+      await _spin.saveSettings(branchId: branchId, settings: updated);
+      if (mounted) {
+        setState(() => _canSpin = _canSpinToday());
+        _snack(l10n.spinSettingsSaved);
+      }
+    } catch (e) {
+      if (mounted) {
+        _snack(
+          AppLocalizations.of(context)!.error2(e.toString()),
+          color: AppColors.error,
+        );
+      }
+    }
   }
 
   void _snack(String text, {Color? color, IconData? icon}) {
@@ -117,8 +136,6 @@ class _DailySpinManagementState extends State<DailySpinManagement>
     setState(() => _isSpinning = true);
 
     try {
-      // The draw (member + prize) is saved first; the wheel then stops on
-      // the saved prize, so what the admin sees is what members see.
       final win = await _spin.spin(
         branchId: CurrentBranchService.adminBranchId ?? '',
         group: _group,
@@ -126,10 +143,19 @@ class _DailySpinManagementState extends State<DailySpinManagement>
       );
       if (!mounted) return;
       if (win == null) {
-        _snack(l10n.spinNoQualifiedToday, icon: Icons.info_outline_rounded);
+        final settings = await _spin.settings(
+          branchId: CurrentBranchService.adminBranchId,
+        );
+        final minimum = _group == LeaderboardGroup.trade
+            ? settings.trade.minEligible
+            : settings.professional.minEligible;
+        _snack(
+          l10n.spinMinimumNotMet('$minimum'),
+          icon: Icons.info_outline_rounded,
+        );
         return;
       }
-      await _turnWheelTo(win.prize);
+      await _animateDraw();
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -158,6 +184,15 @@ class _DailySpinManagementState extends State<DailySpinManagement>
             group: _group,
             enabled: !_isSpinning,
             onChanged: _selectGroup,
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const ValueKey('admin-spin-settings'),
+              onPressed: _isSpinning ? null : _openSettings,
+              icon: const Icon(Icons.settings_rounded, size: 18),
+              label: Text(AppLocalizations.of(context)!.spinSettingsAction),
+            ),
           ),
           const SizedBox(height: 14),
           _wheelCard(),
@@ -217,14 +252,63 @@ class _DailySpinManagementState extends State<DailySpinManagement>
             ),
           ),
           const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, c) {
-              final size = math.min(c.maxWidth - 8, 320.0);
-              return AnimatedBuilder(
-                animation: _wheel,
-                builder: (_, __) => PrizeWheel(angle: _angle, size: size),
-              );
-            },
+          AnimatedBuilder(
+            animation: _wheel,
+            builder: (_, __) => Transform.rotate(
+              angle: _angle,
+              child: Container(
+                width: math.min(MediaQuery.sizeOf(context).width - 72, 280),
+                height: math.min(MediaQuery.sizeOf(context).width - 72, 280),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const SweepGradient(
+                    colors: [
+                      AppColors.gold,
+                      AppColors.primaryLight,
+                      AppColors.white,
+                      AppColors.primary,
+                      AppColors.gold,
+                    ],
+                  ),
+                  border: Border.all(color: AppColors.gold, width: 5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.black.withValues(alpha: 0.22),
+                      blurRadius: 16,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Container(
+                    width: 116,
+                    height: 116,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.emoji_events_rounded,
+                          color: AppColors.gold,
+                          size: 36,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.dailySpin,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           FutureBuilder<bool>(
@@ -291,6 +375,217 @@ class _DailySpinManagementState extends State<DailySpinManagement>
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SpinSettingsDialog extends StatefulWidget {
+  const _SpinSettingsDialog({required this.initial});
+
+  final DailySpinSettings initial;
+
+  @override
+  State<_SpinSettingsDialog> createState() => _SpinSettingsDialogState();
+}
+
+class _SpinSettingsDialogState extends State<_SpinSettingsDialog> {
+  late final TextEditingController _tradeMinimum;
+  late final TextEditingController _professionalMinimum;
+  late TimeOfDay _spinTime;
+  late bool _tradeEnabled;
+  late bool _professionalEnabled;
+  late String _tradeMode;
+  late String _professionalMode;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final time = widget.initial.spinTime.split(':');
+    _spinTime = TimeOfDay(hour: int.parse(time[0]), minute: int.parse(time[1]));
+    _tradeEnabled = widget.initial.trade.enabled;
+    _professionalEnabled = widget.initial.professional.enabled;
+    _tradeMode = widget.initial.trade.mode;
+    _professionalMode = widget.initial.professional.mode;
+    _tradeMinimum = TextEditingController(
+      text: '${widget.initial.trade.minEligible}',
+    );
+    _professionalMinimum = TextEditingController(
+      text: '${widget.initial.professional.minEligible}',
+    );
+  }
+
+  @override
+  void dispose() {
+    _tradeMinimum.dispose();
+    _professionalMinimum.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _spinTime,
+    );
+    if (picked == null) return;
+    var minute = ((picked.minute / 5).round() * 5);
+    var hour = picked.hour;
+    if (minute == 60) {
+      minute = 0;
+      hour = (hour + 1) % 24;
+    }
+    setState(() {
+      _spinTime = TimeOfDay(hour: hour, minute: minute);
+      _error = null;
+    });
+  }
+
+  int? _minimum(TextEditingController controller) =>
+      int.tryParse(controller.text.trim());
+
+  void _save() {
+    final l10n = AppLocalizations.of(context)!;
+    final tradeMinimum = _minimum(_tradeMinimum);
+    final professionalMinimum = _minimum(_professionalMinimum);
+    if (tradeMinimum == null ||
+        professionalMinimum == null ||
+        tradeMinimum < 1 ||
+        professionalMinimum < 1 ||
+        tradeMinimum > 1000 ||
+        professionalMinimum > 1000) {
+      setState(() => _error = l10n.spinMinimumError);
+      return;
+    }
+    final hh = _spinTime.hour.toString().padLeft(2, '0');
+    final mm = _spinTime.minute.toString().padLeft(2, '0');
+    Navigator.pop(
+      context,
+      DailySpinSettings(
+        spinTime: '$hh:$mm',
+        trade: SpinCategorySettings(
+          enabled: _tradeEnabled,
+          mode: _tradeMode,
+          minEligible: tradeMinimum,
+        ),
+        professional: SpinCategorySettings(
+          enabled: _professionalEnabled,
+          mode: _professionalMode,
+          minEligible: professionalMinimum,
+        ),
+      ),
+    );
+  }
+
+  Widget _categorySettings({
+    required String title,
+    required bool enabled,
+    required ValueChanged<bool> onEnabledChanged,
+    required String mode,
+    required ValueChanged<String?> onModeChanged,
+    required TextEditingController minimum,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(title),
+          value: enabled,
+          onChanged: onEnabledChanged,
+        ),
+        DropdownButtonFormField<String>(
+          initialValue: mode,
+          decoration: InputDecoration(labelText: l10n.spinDrawMode),
+          items: [
+            DropdownMenuItem(
+              value: 'automatic',
+              child: Text(l10n.spinModeAutomatic),
+            ),
+            DropdownMenuItem(value: 'manual', child: Text(l10n.spinModeManual)),
+          ],
+          onChanged: onModeChanged,
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: minimum,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: l10n.spinMinimumEligibleUsers,
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final timeText =
+        '${_spinTime.hourOfPeriod == 0 ? 12 : _spinTime.hourOfPeriod}:'
+        '${_spinTime.minute.toString().padLeft(2, '0')} '
+        '${_spinTime.period == DayPeriod.am ? 'AM' : 'PM'} IST';
+    return AlertDialog(
+      title: Text(l10n.spinSettingsTitle),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _pickTime,
+                icon: const Icon(Icons.schedule_rounded),
+                label: Text(l10n.spinAutomaticDrawTime(timeText)),
+              ),
+              const SizedBox(height: 16),
+              _categorySettings(
+                title: LeaderboardGroup.trade.shortLabel(context),
+                enabled: _tradeEnabled,
+                onEnabledChanged: (value) =>
+                    setState(() => _tradeEnabled = value),
+                mode: _tradeMode,
+                onModeChanged: (value) {
+                  if (value != null) setState(() => _tradeMode = value);
+                },
+                minimum: _tradeMinimum,
+              ),
+              const Divider(height: 28),
+              _categorySettings(
+                title: LeaderboardGroup.professional.shortLabel(context),
+                enabled: _professionalEnabled,
+                onEnabledChanged: (value) =>
+                    setState(() => _professionalEnabled = value),
+                mode: _professionalMode,
+                onModeChanged: (value) {
+                  if (value != null) {
+                    setState(() => _professionalMode = value);
+                  }
+                },
+                minimum: _professionalMinimum,
+              ),
+              const SizedBox(height: 12),
+              Text(l10n.spinRewardNotConfigured),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
+      ],
     );
   }
 }
@@ -468,17 +763,22 @@ class _TodaysWinner extends StatelessWidget {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: appFirestore
           .collection('daily_prize_winners')
-          .where('date', isEqualTo: date)
+          .where(
+            'branchId',
+            isEqualTo: CurrentBranchService.adminBranchId ?? '__no_branch__',
+          )
           .snapshots(),
       builder: (context, snap) {
         final winners = (snap.data?.docs ?? [])
             .map((d) => d.data())
             .where(
-              (d) => DailyWinnerScope.belongsTo(
-                d,
-                CurrentBranchService.adminBranchId,
-                group: group,
-              ),
+              (d) =>
+                  DailyWinnerScope.belongsTo(
+                    d,
+                    CurrentBranchService.adminBranchId,
+                    group: group,
+                  ) &&
+                  d['date'] == date,
             )
             .toList();
         return _Section(
@@ -525,7 +825,6 @@ class _TodaysWinner extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            _PrizeBadge(prizeId: w['prizeId'] as String?),
                           ],
                         ),
                       ),
@@ -552,20 +851,29 @@ class _MonthWinners extends StatelessWidget {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: appFirestore
           .collection('daily_prize_winners')
-          .where('date', isGreaterThanOrEqualTo: firstDay)
-          .orderBy('date', descending: true)
+          .where(
+            'branchId',
+            isEqualTo: CurrentBranchService.adminBranchId ?? '__no_branch__',
+          )
           .snapshots(),
       builder: (context, snap) {
         final winners = (snap.data?.docs ?? [])
             .map((d) => d.data())
             .where(
-              (d) => DailyWinnerScope.belongsTo(
-                d,
-                CurrentBranchService.adminBranchId,
-                group: group,
-              ),
+              (d) =>
+                  DailyWinnerScope.belongsTo(
+                    d,
+                    CurrentBranchService.adminBranchId,
+                    group: group,
+                  ) &&
+                  (d['date'] as String? ?? '').compareTo(firstDay) >= 0,
             )
             .toList();
+        winners.sort(
+          (a, b) => (b['date'] as String? ?? '').compareTo(
+            a['date'] as String? ?? '',
+          ),
+        );
         return _Section(
           icon: Icons.calendar_month_rounded,
           title: l10n.spinThisMonth,
@@ -614,11 +922,6 @@ class _MonthWinners extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            _PrizeBadge(
-                              prizeId: w['prizeId'] as String?,
-                              size: 36,
-                              showName: false,
-                            ),
                           ],
                         ),
                       ),
@@ -664,7 +967,7 @@ class _DateBadge extends StatelessWidget {
   }
 }
 
-/// Shown when the wheel stops: the winner and the prize.
+/// Shown when the draw finishes: the winner's name only.
 class _WinDialog extends StatelessWidget {
   const _WinDialog({required this.win});
   final SpinWin win;
@@ -672,7 +975,6 @@ class _WinDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final prize = spinPrizeLabel(context, win.prize);
     return Dialog(
       key: const ValueKey('admin-spin-win-dialog'),
       backgroundColor: AppColors.primary,
@@ -700,17 +1002,6 @@ class _WinDialog extends StatelessWidget {
                 color: AppColors.white,
               ).copyWith(fontSize: 22),
             ),
-            const SizedBox(height: 16),
-            SpinPrizeImage(prize: win.prize, size: 120),
-            const SizedBox(height: 10),
-            Text(
-              l10n.spinWonPrize(prize),
-              textAlign: TextAlign.center,
-              style: AppTypography.labelLarge().copyWith(
-                color: AppColors.white,
-                fontSize: 17,
-              ),
-            ),
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
@@ -727,54 +1018,6 @@ class _WinDialog extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The prize a winner got: picture (and name), or a trophy for old
-/// winners from before the prize wheel.
-class _PrizeBadge extends StatelessWidget {
-  const _PrizeBadge({
-    required this.prizeId,
-    this.size = 52,
-    this.showName = true,
-  });
-
-  final String? prizeId;
-  final double size;
-  final bool showName;
-
-  @override
-  Widget build(BuildContext context) {
-    final prize = spinPrizeById(prizeId);
-    if (prize == null) {
-      return Icon(
-        Icons.emoji_events_rounded,
-        color: AppColors.gold,
-        size: size * 0.6,
-      );
-    }
-    final image = Tooltip(
-      message: spinPrizeLabel(context, prize),
-      child: SpinPrizeImage(prize: prize, size: size),
-    );
-    if (!showName) return image;
-    return SizedBox(
-      width: 84,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          image,
-          const SizedBox(height: 4),
-          Text(
-            spinPrizeLabel(context, prize),
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption(color: context.themeTextPrimary),
-          ),
-        ],
       ),
     );
   }

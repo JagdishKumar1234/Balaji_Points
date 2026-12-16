@@ -1,0 +1,10 @@
+{
+  "functions": {"source": "functions"},
+  "emulators": {
+    "functions": {"port": 5001},
+    "hub": {"port": 4401},
+    "logging": {"port": 4501},
+    "ui": {"enabled": false},
+    "singleProjectMode": true
+  }
+}

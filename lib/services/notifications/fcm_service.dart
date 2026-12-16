@@ -203,7 +203,9 @@ class FCMService {
         await _localNotificationService.showNotification(
           title: message.notification!.title ?? 'Notification',
           body: message.notification!.body ?? '',
-          payload: message.data.toString(),
+          payload: type == 'festivalGreeting'
+              ? 'festivalGreeting'
+              : message.data.toString(),
           channelId: channelId,
         );
       }
@@ -223,7 +225,11 @@ class FCMService {
       // A new account request opens the Requests screen; everything else
       // opens Notifications.
       final screen = message.data['screen']?.toString();
-      _pendingScreen = screen == '/account-requests' ? screen : null;
+      _pendingScreen = message.data['type'] == 'festivalGreeting'
+          ? '/'
+          : screen == '/account-requests'
+          ? screen
+          : null;
       final context = navigatorKey.currentContext;
       if (context != null) {
         _navigate(context);
@@ -241,7 +247,9 @@ class FCMService {
   void _navigate(BuildContext context) {
     final screen = _pendingScreen;
     _pendingScreen = null;
-    if (screen != null) {
+    if (screen == '/') {
+      context.go('/');
+    } else if (screen != null) {
       context.push(screen);
     } else {
       context.pushNamed('notifications');

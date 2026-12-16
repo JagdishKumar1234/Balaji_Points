@@ -2,8 +2,12 @@
 // Handles push notifications for web app
 
 // Initialize Firebase (copy config from web/index.html)
-importScripts('https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js');
-importScripts('https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging.js');
+importScripts(
+  'https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js'
+);
+importScripts(
+  'https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging-compat.js'
+);
 
 // Firebase configuration (same as in web/index.html)
 const firebaseConfig = {

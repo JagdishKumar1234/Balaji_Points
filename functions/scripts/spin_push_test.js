@@ -4,11 +4,11 @@
  *       delete today's test draws and their notifications
  *   node scripts/spin_push_test.js remind <tokenFromUserId>
  *       put that user's phone token on the test admin, then run the same
- *       reminder code as the 6 PM job, for the test branch only
+ *       pending-bill reminder code, for the test branch only
  *   node scripts/spin_push_test.js draw <trade|professional> [notWinner]
  *       [tokenToWinnerFrom]
  *       save a draw like the app does (random qualified member + random
- *       prize); the deployed onDailyWinnerCreated sends the pushes.
+ *       winner); the deployed onDailyWinnerCreated sends the pushes.
  *       notWinner: a user who must not win (so they get "Today's winner").
  *       tokenToWinnerFrom: copy that user's phone token to the winner first
  *       (so the phone gets "You won").
@@ -21,14 +21,6 @@ const spin = require("../spin_notify");
 const {sendSpinReminders} = require("../spin_jobs");
 
 const BRANCH = "test_branch_spin";
-const PRIZES = [
-  ["power_drill", "Power Drill Machine"], ["circular_saw", "Circular Saw Machine"],
-  ["tool_box", "Tool Box"], ["hammer", "Hammer"],
-  ["screwdriver_kit", "Screwdriver / Tool Kit"],
-  ["measuring_tape", "Measuring Tape"], ["aluminium_ladder", "Aluminium Ladder"],
-  ["hand_planer", "Hand Planer"], ["drill_bit_set", "Drill Bit Set"],
-  ["tool_accessory_kit", "Tool Accessory Kit"],
-];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 async function tokenOf(userId) {
@@ -90,7 +82,6 @@ async function tokenOf(userId) {
     const pool = qualified.filter((id) => id !== a2);
     if (pool.length === 0) throw new Error("nobody qualified");
     const winnerId = pick(pool);
-    const [prizeId, prizeName] = pick(PRIZES);
     if (a3) {
       await db.doc(`users/${winnerId}`).update({fcmToken: await tokenOf(a3)});
     }
@@ -101,13 +92,13 @@ async function tokenOf(userId) {
       carpenterName: `${u.firstName} ${u.lastName}`.trim(),
       carpenterPhoto: "", billsCount: sales.length,
       todaySales: sales.reduce((t, d) => t + d.get("amount"), 0),
-      eligibleCount: qualified.length, prizeId, prizeName, date: day,
+      eligibleCount: qualified.length, date: day,
       timestamp: FieldValue.serverTimestamp(),
     };
     await db.doc(`daily_winners/${BRANCH}_${group}_${day}`).create(rec);
     await db.collection("daily_prize_winners").add(rec);
-    console.log(`draw ${group}: ${rec.carpenterName} (${winnerId}) won ` +
-      `${prizeName}; ${qualified.length} qualified`);
+    console.log(`draw ${group}: ${rec.carpenterName} (${winnerId}); ` +
+      `${qualified.length} qualified`);
   } else {
     throw new Error("command: reset | remind | draw");
   }

@@ -37,22 +37,14 @@ function groupOfRole(role) {
  */
 function winnerMessages(rec) {
   const name = String(rec.carpenterName || "").trim() || "A member";
-  const prize = String(rec.prizeName || "").trim();
   return {
     winner: {
       title: "🎉 You won today's spin!",
-      body: prize ?
-        `Congratulations! You won ${prize} in today's Daily Buy Daily Win ` +
-          "draw. Collect it at your branch." :
-        "Congratulations! You won today's Daily Buy Daily Win draw.",
+      body: "Congratulations! You are today's lucky winner.",
     },
     others: {
       title: `🏆 Today's winner: ${name}`,
-      body: prize ?
-        `${name} won ${prize} in today's Daily Buy Daily Win draw. ` +
-          "Add a bill today for your chance tomorrow!" :
-        `${name} won today's Daily Buy Daily Win draw. ` +
-          "Add a bill today for your chance tomorrow!",
+      body: `${name} is today's lucky winner.`,
     },
   };
 }

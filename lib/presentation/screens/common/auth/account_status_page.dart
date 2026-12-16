@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:balaji_points/core/design/app_colors.dart';
 import 'package:balaji_points/core/design/app_typography.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
+import 'package:balaji_points/presentation/screens/carpenter/profile/widgets/delete_account_flow.dart'
+    show deleteUnapprovedAccountFlow;
 import 'package:balaji_points/presentation/widgets/shared/app_button.dart';
 import 'package:balaji_points/presentation/widgets/shared/auth_scaffold.dart';
 import 'package:balaji_points/presentation/widgets/shared/professional_auth_card.dart';
@@ -13,8 +16,10 @@ import 'package:balaji_points/services/branch/branch_support_service.dart';
 
 /// Shown instead of signing in when a member account is waiting for the
 /// branch admin's approval ("Request sent" right after sign-up) or was
-/// rejected. Fits one screen; the only action is to go back to sign-in.
-class AccountStatusPage extends StatelessWidget {
+/// rejected. Fits one screen: back to sign-in, call the branch, and Delete
+/// my account (App Store rule 5.1.1(v)) when we know how to ask the person
+/// to confirm (the password or PIN they just used).
+class AccountStatusPage extends ConsumerWidget {
   const AccountStatusPage({
     super.key,
     required this.gate,
@@ -25,7 +30,7 @@ class AccountStatusPage extends StatelessWidget {
   final bool justRegistered;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final branch = gate.branchName.isNotEmpty
@@ -111,6 +116,27 @@ class AccountStatusPage extends StatelessWidget {
               label: l10n.backToSignIn,
               onPressed: () => context.go('/login'),
             ),
+            if (gate.canDelete) ...[
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton.icon(
+                  key: const ValueKey('account-status-delete'),
+                  onPressed: () =>
+                      deleteUnapprovedAccountFlow(context, ref, gate),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: context.themeError,
+                  ),
+                  label: Text(
+                    l10n.deleteMyAccount,
+                    style: AppTypography.bodyMedium(
+                      color: context.themeError,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

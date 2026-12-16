@@ -1,10 +1,8 @@
-import 'dart:math';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:balaji_points/core/points/leaderboard_group.dart';
-import 'package:balaji_points/core/spin/spin_prizes.dart';
 import 'package:balaji_points/core/utils/points_utils.dart';
 import 'package:balaji_points/services/branch/daily_winner_scope.dart';
 
@@ -35,22 +33,114 @@ class SpinCandidate {
   final double todayPoints;
 }
 
-/// Today's draw result: a random qualified member and a random wheel prize.
+/// Today's draw result. Rewards remain unconfigured.
 class SpinWin {
-  const SpinWin({required this.winner, required this.prize});
+  const SpinWin({required this.winner});
   final SpinCandidate winner;
-  final SpinPrize prize;
 }
 
-/// The admin's daily draw: one per branch **per role group** per day.
-/// A member qualifies with at least one bill approved today in this branch.
+class SpinCategorySettings {
+  const SpinCategorySettings({
+    required this.enabled,
+    required this.mode,
+    required this.minEligible,
+  });
+
+  final bool enabled;
+  final String mode;
+  final int minEligible;
+
+  bool get isManual => mode == 'manual';
+
+  factory SpinCategorySettings.fromMap(
+    Map<String, dynamic>? data, {
+    required bool defaultEnabled,
+    required String defaultMode,
+  }) {
+    final map = data ?? const <String, dynamic>{};
+    final minimum = map['minEligible'];
+    return SpinCategorySettings(
+      enabled: map['enabled'] is bool ? map['enabled'] as bool : defaultEnabled,
+      mode: map['mode'] == 'manual' ? 'manual' : defaultMode,
+      minEligible: minimum is int && minimum > 0 ? minimum : 5,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'enabled': enabled,
+    'mode': mode,
+    'minEligible': minEligible,
+  };
+}
+
+class DailySpinSettings {
+  const DailySpinSettings({
+    required this.spinTime,
+    required this.trade,
+    required this.professional,
+  });
+
+  final String spinTime;
+  final SpinCategorySettings trade;
+  final SpinCategorySettings professional;
+
+  factory DailySpinSettings.fromMap(Map<String, dynamic>? data) {
+    final map = data ?? const <String, dynamic>{};
+    final time = map['spinTime'];
+    return DailySpinSettings(
+      spinTime:
+          time is String &&
+              RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$').hasMatch(time)
+          ? time
+          : '21:30',
+      trade: SpinCategorySettings.fromMap(
+        map['trade'] as Map<String, dynamic>?,
+        defaultEnabled: true,
+        defaultMode: 'automatic',
+      ),
+      professional: SpinCategorySettings.fromMap(
+        map['professional'] as Map<String, dynamic>?,
+        defaultEnabled: true,
+        defaultMode: 'manual',
+      ),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'spinTime': spinTime,
+    'trade': trade.toMap(),
+    'professional': professional.toMap(),
+  };
+}
+
+/// Daily eligibility and server-authoritative branch/category draws.
 class DailySpinService {
-  DailySpinService({FirebaseFirestore? firestore, Random? random})
+  DailySpinService({FirebaseFirestore? firestore, FirebaseFunctions? functions})
     : _firestore = firestore ?? appFirestore,
-      _random = random ?? Random();
+      _functions = functions;
 
   final FirebaseFirestore _firestore;
-  final Random _random;
+  final FirebaseFunctions? _functions;
+
+  FirebaseFunctions get _callableFunctions =>
+      _functions ?? FirebaseFunctions.instanceFor(region: 'us-central1');
+
+  Future<DailySpinSettings> settings({required String? branchId}) async {
+    final branch = branchId?.trim() ?? '';
+    if (branch.isEmpty) return DailySpinSettings.fromMap(null);
+    final doc = await _firestore.collection('spin_settings').doc(branch).get();
+    return DailySpinSettings.fromMap(doc.data());
+  }
+
+  Future<void> saveSettings({
+    required String branchId,
+    required DailySpinSettings settings,
+  }) async {
+    await _callableFunctions.httpsCallable('updateDailySpinSettings').call({
+      'branchId': branchId,
+      'settings': settings.toMap(),
+    });
+  }
 
   /// Approved members of [group] in [branchId] with ≥1 bill approved on
   /// [date] (`YYYY-MM-DD`), highest sales first.
@@ -128,16 +218,12 @@ class DailySpinService {
   }) async {
     final branch = branchId?.trim() ?? '';
     if (branch.isEmpty) return null;
-    final snap = await _firestore
-        .collection('daily_prize_winners')
-        .where('date', isEqualTo: date)
+    final doc = await _firestore
+        .collection('daily_winners')
+        .doc(DailyWinnerScope.docId(branch, group, date))
         .get();
-    for (final doc in snap.docs) {
-      if (DailyWinnerScope.belongsTo(doc.data(), branch, group: group)) {
-        return doc.data();
-      }
-    }
-    return null;
+    final data = doc.data();
+    return DailyWinnerScope.belongsTo(data, branch, group: group) ? data : null;
   }
 
   /// One draw per branch, per group, per calendar day.
@@ -146,57 +232,46 @@ class DailySpinService {
     required LeaderboardGroup group,
     required String date,
   }) async {
-    if ((branchId?.trim() ?? '').isEmpty) return false;
-    return await winnerOn(branchId: branchId, group: group, date: date) ==
-        null;
+    final branch = branchId?.trim() ?? '';
+    if (branch.isEmpty || _isSunday(date)) return false;
+    final dailySettings = await settings(branchId: branch);
+    final category = group == LeaderboardGroup.trade
+        ? dailySettings.trade
+        : dailySettings.professional;
+    if (!category.enabled || !category.isManual) return false;
+    if (await winnerOn(branchId: branch, group: group, date: date) != null) {
+      return false;
+    }
+    return true;
   }
 
-  /// Picks a random qualified member and a random wheel prize, and saves
-  /// both as [group]'s result for [date]. Returns null when nobody
-  /// qualifies or the group has already spun.
+  /// Asks the server to select and save one qualified member for [group].
   Future<SpinWin?> spin({
     required String branchId,
     required LeaderboardGroup group,
     required String date,
   }) async {
-    if (!await canSpin(branchId: branchId, group: group, date: date)) {
-      return null;
-    }
-    final list = await eligible(branchId: branchId, group: group, date: date);
-    if (list.isEmpty) return null;
-    final winner = list[_random.nextInt(list.length)];
-    final prize = spinPrizes[_random.nextInt(spinPrizes.length)];
+    final response = await _callableFunctions
+        .httpsCallable('conductDailySpin')
+        .call({'branchId': branchId, 'group': group.id, 'date': date});
+    final data = Map<String, dynamic>.from(response.data as Map);
+    if (data['status'] != 'completed') return null;
+    final winner = Map<String, dynamic>.from(data['winner'] as Map);
+    return SpinWin(
+      winner: SpinCandidate(
+        userId: winner['carpenterId'] as String,
+        name: winner['carpenterName'] as String,
+        role: winner['role'] as String? ?? '',
+        billsCount: winner['billsCount'] as int? ?? 0,
+        todaySales: PointsUtils.asDouble(winner['todaySales']),
+        todayPoints: 0,
+        profileImage: winner['carpenterPhoto'] as String?,
+      ),
+    );
+  }
 
-    final record = {
-      'branchId': branchId,
-      'group': group.id,
-      'role': winner.role,
-      'carpenterId': winner.userId,
-      'carpenterName': winner.name,
-      'carpenterPhoto': winner.profileImage ?? '',
-      'todaySales': winner.todaySales,
-      'billsCount': winner.billsCount,
-      'eligibleCount': list.length,
-      'prizeId': prize.id,
-      'prizeName': prize.name,
-      'date': date,
-      'timestamp': FieldValue.serverTimestamp(),
-    };
-    // One winner per branch per group per day, for the member home card.
-    // Claimed in a transaction so two admins spinning at once cannot both
-    // win. (No group-less legacy doc is written: old apps would show this
-    // winner to the other group.)
-    final dayRef = _firestore
-        .collection('daily_winners')
-        .doc(DailyWinnerScope.docId(branchId, group, date));
-    final claimed = await _firestore.runTransaction<bool>((tx) async {
-      final existing = await tx.get(dayRef);
-      if (existing.exists) return false;
-      tx.set(dayRef, record);
-      return true;
-    });
-    if (!claimed) return null;
-    await _firestore.collection('daily_prize_winners').add(record);
-    return SpinWin(winner: winner, prize: prize);
+  bool _isSunday(String date) {
+    final parsed = DateTime.tryParse(date);
+    return parsed != null && parsed.weekday == DateTime.sunday;
   }
 }

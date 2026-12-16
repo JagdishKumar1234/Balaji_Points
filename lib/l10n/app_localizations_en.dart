@@ -4941,13 +4941,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spinGroupDoneToday => 'Today\'s draw for this group is done';
+  String get spinGroupDoneToday => 'Automatic draw is scheduled or today\'s draw is complete';
 
   @override
   String get spinGroupHint => 'Each group has its own draw, once a day';
 
   @override
-  String get spinNoQualifiedToday => 'No qualified members today. A member needs at least one bill approved today.';
+  String get spinNoQualifiedToday => 'Not enough eligible participants for today\'s draw.';
+
+  @override
+  String get spinSettingsTitle => 'Daily spin settings';
+
+  @override
+  String get spinSettingsAction => 'Spin settings';
+
+  @override
+  String spinAutomaticDrawTime(String time) {
+    return 'Automatic draw time: $time';
+  }
+
+  @override
+  String get spinDrawMode => 'Draw mode';
+
+  @override
+  String get spinModeAutomatic => 'Automatic';
+
+  @override
+  String get spinModeManual => 'Admin manual';
+
+  @override
+  String get spinMinimumEligibleUsers => 'Minimum eligible users';
+
+  @override
+  String spinMinimumStatus(String minimum, String eligible) {
+    return 'Minimum required: $minimum · Eligible: $eligible';
+  }
+
+  @override
+  String get spinMinimumError => 'Minimum participants must be from 1 to 1000.';
+
+  @override
+  String get spinRewardNotConfigured => 'Reward: Not configured';
+
+  @override
+  String get spinSettingsSaved => 'Daily spin settings saved.';
+
+  @override
+  String get spinSelectBranchSettings => 'Select a branch before editing spin settings.';
+
+  @override
+  String spinMinimumNotMet(String minimum) {
+    return 'At least $minimum eligible users are required.';
+  }
+
+  @override
+  String get spinSkippedHistory => 'Skipped draws';
+
+  @override
+  String get spinNoSkippedHistory => 'No skipped draws this month.';
+
+  @override
+  String get spinSkippedSunday => 'Sunday — spin disabled';
+
+  @override
+  String get spinSkippedMinimum => 'Minimum participants not reached';
+
+  @override
+  String spinSkippedCount(String eligible, String minimum) {
+    return '$eligible eligible / $minimum required';
+  }
 
   @override
   String todaySalesValue(String amount) {
@@ -5680,4 +5742,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Couldn\'t delete your account. Check your internet and try again.';
+
+  @override
+  String get deleteAccountPendingBody => 'This cancels your account request and permanently deletes the details you gave us. It can\'t be undone.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountWrongPassword => 'Wrong password. Please try again.';
+
+  @override
+  String get deleteAccountTooManyTries => 'Too many tries. Please try again later.';
+
+  @override
+  String get superAdminBranchUserSummaryTitle => 'Users by branch';
+
+  @override
+  String get superAdminBranchUserSummaryPlatformNote => 'iOS and Android counts use the platform last saved for each account.';
+
+  @override
+  String get superAdminBranchSummaryLoadError => 'User summary could not be loaded.';
+
+  @override
+  String get superAdminSummaryCarpenters => 'Carpenters';
+
+  @override
+  String get superAdminSummaryInteriorDesigners => 'Interior designers';
+
+  @override
+  String get superAdminSummaryEngineers => 'Engineers';
+
+  @override
+  String get superAdminSummaryArchitects => 'Architects';
+
+  @override
+  String get superAdminSummaryBranchAdmins => 'Branch admins';
+
+  @override
+  String get superAdminSummaryIosUsers => 'iOS users';
+
+  @override
+  String get superAdminSummaryAndroidUsers => 'Android users';
+
+  @override
+  String get superAdminSummaryTotal => 'Total';
+
+  @override
+  String get superAdminStatistics => 'Statistics';
+
+  @override
+  String get superAdminStatisticsShort => 'Stats';
 }

@@ -1,4 +1,5 @@
 import 'package:balaji_points/core/firebase/app_firestore.dart';
+import 'package:balaji_points/services/branch/daily_winner_scope.dart';
 import 'package:balaji_points/services/auth/role_service.dart';
 import 'package:balaji_points/core/points/points_rate.dart';
 import 'package:balaji_points/services/telemetry/telemetry.dart';
@@ -1098,10 +1099,7 @@ class BillService {
   }
 
   /// Get today's date string in YYYY-MM-DD format
-  String _getTodayDateString() {
-    final now = DateTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-  }
+  String _getTodayDateString() => DailyWinnerScope.indiaDayKey();
 
   /// Check for duplicate bill with same (vendorName, siteName, amount, billDate)
   Future<Map<String, dynamic>?> checkDuplicateBill({

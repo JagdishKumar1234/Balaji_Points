@@ -4930,13 +4930,75 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get spinGroupDoneToday => 'इस ग्रुप का आज का ड्रॉ हो चुका है';
+  String get spinGroupDoneToday => 'ऑटोमैटिक ड्रॉ शेड्यूल है या आज का ड्रॉ पूरा हो चुका है';
 
   @override
   String get spinGroupHint => 'हर ग्रुप का अपना ड्रॉ, दिन में एक बार';
 
   @override
-  String get spinNoQualifiedToday => 'आज कोई योग्य सदस्य नहीं। सदस्य का आज कम से कम एक बिल अप्रूव होना चाहिए।';
+  String get spinNoQualifiedToday => 'आज के ड्रॉ के लिए पर्याप्त योग्य प्रतिभागी नहीं हैं।';
+
+  @override
+  String get spinSettingsTitle => 'दैनिक स्पिन सेटिंग';
+
+  @override
+  String get spinSettingsAction => 'स्पिन सेटिंग';
+
+  @override
+  String spinAutomaticDrawTime(String time) {
+    return 'ऑटोमैटिक ड्रॉ का समय: $time';
+  }
+
+  @override
+  String get spinDrawMode => 'ड्रॉ मोड';
+
+  @override
+  String get spinModeAutomatic => 'ऑटोमैटिक';
+
+  @override
+  String get spinModeManual => 'एडमिन द्वारा';
+
+  @override
+  String get spinMinimumEligibleUsers => 'न्यूनतम योग्य उपयोगकर्ता';
+
+  @override
+  String spinMinimumStatus(String minimum, String eligible) {
+    return 'न्यूनतम: $minimum · योग्य: $eligible';
+  }
+
+  @override
+  String get spinMinimumError => 'प्रतिभागियों की संख्या 1 से 1000 के बीच होनी चाहिए।';
+
+  @override
+  String get spinRewardNotConfigured => 'इनाम: अभी तय नहीं है';
+
+  @override
+  String get spinSettingsSaved => 'दैनिक स्पिन सेटिंग सहेजी गई।';
+
+  @override
+  String get spinSelectBranchSettings => 'स्पिन सेटिंग बदलने से पहले ब्रांच चुनें।';
+
+  @override
+  String spinMinimumNotMet(String minimum) {
+    return 'कम से कम $minimum योग्य उपयोगकर्ता आवश्यक हैं।';
+  }
+
+  @override
+  String get spinSkippedHistory => 'छूटे हुए ड्रॉ';
+
+  @override
+  String get spinNoSkippedHistory => 'इस महीने कोई ड्रॉ नहीं छूटा।';
+
+  @override
+  String get spinSkippedSunday => 'रविवार — स्पिन बंद है';
+
+  @override
+  String get spinSkippedMinimum => 'न्यूनतम प्रतिभागी पूरे नहीं हुए';
+
+  @override
+  String spinSkippedCount(String eligible, String minimum) {
+    return '$eligible योग्य / $minimum आवश्यक';
+  }
 
   @override
   String todaySalesValue(String amount) {
@@ -5669,4 +5731,55 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'अकाउंट डिलीट नहीं हो सका। इंटरनेट जांचें और फिर से कोशिश करें।';
+
+  @override
+  String get deleteAccountPendingBody => 'इससे आपका अकाउंट अनुरोध रद्द हो जाएगा और आपकी दी गई जानकारी हमेशा के लिए डिलीट हो जाएगी। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get deleteAccountPasswordLabel => 'पुष्टि के लिए अपना पासवर्ड डालें';
+
+  @override
+  String get deleteAccountWrongPassword => 'गलत पासवर्ड। फिर से कोशिश करें।';
+
+  @override
+  String get deleteAccountTooManyTries => 'बहुत बार कोशिश की गई। कुछ देर बाद फिर कोशिश करें।';
+
+  @override
+  String get superAdminBranchUserSummaryTitle => 'शाखा के अनुसार उपयोगकर्ता';
+
+  @override
+  String get superAdminBranchUserSummaryPlatformNote => 'iOS और Android की संख्या हर खाते के लिए अंतिम बार सहेजे गए प्लेटफ़ॉर्म पर आधारित है।';
+
+  @override
+  String get superAdminBranchSummaryLoadError => 'उपयोगकर्ता सारांश लोड नहीं हो सका।';
+
+  @override
+  String get superAdminSummaryCarpenters => 'बढ़ई';
+
+  @override
+  String get superAdminSummaryInteriorDesigners => 'इंटीरियर डिज़ाइनर';
+
+  @override
+  String get superAdminSummaryEngineers => 'इंजीनियर';
+
+  @override
+  String get superAdminSummaryArchitects => 'आर्किटेक्ट';
+
+  @override
+  String get superAdminSummaryBranchAdmins => 'शाखा एडमिन';
+
+  @override
+  String get superAdminSummaryIosUsers => 'iOS उपयोगकर्ता';
+
+  @override
+  String get superAdminSummaryAndroidUsers => 'Android उपयोगकर्ता';
+
+  @override
+  String get superAdminSummaryTotal => 'कुल';
+
+  @override
+  String get superAdminStatistics => 'आंकड़े';
+
+  @override
+  String get superAdminStatisticsShort => 'आंकड़े';
 }

@@ -2843,9 +2843,61 @@
       }
     }
   },
-  "spinGroupDoneToday": "Today's draw for this group is done",
+  "spinGroupDoneToday": "Automatic draw is scheduled or today's draw is complete",
   "spinGroupHint": "Each group has its own draw, once a day",
-  "spinNoQualifiedToday": "No qualified members today. A member needs at least one bill approved today.",
+  "spinNoQualifiedToday": "Not enough eligible participants for today's draw.",
+  "spinSettingsTitle": "Daily spin settings",
+  "spinSettingsAction": "Spin settings",
+  "spinAutomaticDrawTime": "Automatic draw time: {time}",
+  "@spinAutomaticDrawTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "spinDrawMode": "Draw mode",
+  "spinModeAutomatic": "Automatic",
+  "spinModeManual": "Admin manual",
+  "spinMinimumEligibleUsers": "Minimum eligible users",
+  "spinMinimumStatus": "Minimum required: {minimum} · Eligible: {eligible}",
+  "@spinMinimumStatus": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "eligible": {
+        "type": "String"
+      }
+    }
+  },
+  "spinMinimumError": "Minimum participants must be from 1 to 1000.",
+  "spinRewardNotConfigured": "Reward: Not configured",
+  "spinSettingsSaved": "Daily spin settings saved.",
+  "spinSelectBranchSettings": "Select a branch before editing spin settings.",
+  "spinMinimumNotMet": "At least {minimum} eligible users are required.",
+  "@spinMinimumNotMet": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "spinSkippedHistory": "Skipped draws",
+  "spinNoSkippedHistory": "No skipped draws this month.",
+  "spinSkippedSunday": "Sunday — spin disabled",
+  "spinSkippedMinimum": "Minimum participants not reached",
+  "spinSkippedCount": "{eligible} eligible / {minimum} required",
+  "@spinSkippedCount": {
+    "placeholders": {
+      "eligible": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
   "todaySalesValue": "Today's sales {amount}",
   "@todaySalesValue": {
     "placeholders": {
@@ -3364,5 +3416,22 @@
   "deleteAccountDone": "Your account has been deleted.",
   "deleteAccountWrongPin": "Wrong PIN. Please try again.",
   "deleteAccountLocked": "Too many wrong PINs. Try again in 15 minutes.",
-  "deleteAccountFailed": "Couldn't delete your account. Check your internet and try again."
+  "deleteAccountFailed": "Couldn't delete your account. Check your internet and try again.",
+  "deleteAccountPendingBody": "This cancels your account request and permanently deletes the details you gave us. It can't be undone.",
+  "deleteAccountPasswordLabel": "Enter your password to confirm",
+  "deleteAccountWrongPassword": "Wrong password. Please try again.",
+  "deleteAccountTooManyTries": "Too many tries. Please try again later.",
+  "superAdminBranchUserSummaryTitle": "Users by branch",
+  "superAdminBranchUserSummaryPlatformNote": "iOS and Android counts use the platform last saved for each account.",
+  "superAdminBranchSummaryLoadError": "User summary could not be loaded.",
+  "superAdminSummaryCarpenters": "Carpenters",
+  "superAdminSummaryInteriorDesigners": "Interior designers",
+  "superAdminSummaryEngineers": "Engineers",
+  "superAdminSummaryArchitects": "Architects",
+  "superAdminSummaryBranchAdmins": "Branch admins",
+  "superAdminSummaryIosUsers": "iOS users",
+  "superAdminSummaryAndroidUsers": "Android users",
+  "superAdminSummaryTotal": "Total",
+  "superAdminStatistics": "Statistics",
+  "superAdminStatisticsShort": "Stats"
 }

@@ -24,7 +24,6 @@ import 'package:balaji_points/presentation/screens/common/auth/pin_login_page.da
 import 'package:balaji_points/presentation/screens/common/issues/report_issue_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/phone_pin_entry_page.dart';
 import 'package:balaji_points/presentation/screens/common/auth/reset_pin_page.dart';
-import 'package:balaji_points/presentation/screens/carpenter/spin/daily_spin_page.dart';
 import 'package:balaji_points/presentation/screens/carpenter/wallet/wallet_page.dart';
 import 'package:balaji_points/presentation/screens/admin/admin_home_page.dart';
 import 'package:balaji_points/presentation/screens/admin/admin_add_bill_page.dart';
@@ -272,10 +271,6 @@ GoRouter _buildRouter() {
             },
           ),
         ],
-      ),
-      GoRoute(
-        path: '/daily-spin',
-        builder: (context, _) => const DailySpinPage(),
       ),
       // Product catalogs: full screen, outside the tab shell, open to every
       // signed-in role. One screen (category chips + covers) -> reader.

@@ -512,7 +512,13 @@ class AuthNotifier extends Notifier<AuthState> {
     // New member accounts wait for the branch admin's approval.
     final gate = await _approval.gateFor(profile);
     if (gate != null) {
-      await _blockUnapproved(gate);
+      // After an email sign-in the waiting screen can offer Delete my
+      // account (it asks for the password again).
+      await _blockUnapproved(
+        loginMethod == 'email'
+            ? gate.withSignIn(email: firebaseUser.email ?? '')
+            : gate,
+      );
       return;
     }
 
@@ -731,6 +737,7 @@ class AuthNotifier extends Notifier<AuthState> {
           status: 'pending',
           branchName: branchName,
           branchPhone: (branchData['phone'] as String? ?? '').trim(),
+          email: registeredUser.email ?? email.trim(),
         ),
         justRegistered: true,
       );
@@ -816,7 +823,11 @@ class AuthNotifier extends Notifier<AuthState> {
       // New member accounts wait for the branch admin's approval.
       final gate = await _approval.gateFor(userData);
       if (gate != null) {
-        await _blockUnapproved(gate);
+        await _blockUnapproved(
+          gate.withSignIn(
+            pinPhone: AccountApprovalService.normalizePhone(phoneNumber),
+          ),
+        );
         return;
       }
 

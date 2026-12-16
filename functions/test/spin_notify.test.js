@@ -14,12 +14,14 @@ test("roles map to groups; old accounts with no role are carpenters", () => {
   assert.strictEqual(s.groupOfRole("admin"), null);
 });
 
-test("winner and others get different texts with the prize", () => {
+test("winner and others see winner-only text without any prize details", () => {
   const m = s.winnerMessages({carpenterName: "Kavya", prizeName: "Hammer"});
   assert.match(m.winner.title, /You won today's spin/);
-  assert.match(m.winner.body, /Hammer/);
+  assert.match(m.winner.body, /today's lucky winner/);
+  assert.doesNotMatch(m.winner.body, /Hammer/);
   assert.match(m.others.title, /Today's winner: Kavya/);
-  assert.match(m.others.body, /Kavya won Hammer/);
+  assert.match(m.others.body, /Kavya is today's lucky winner/);
+  assert.doesNotMatch(m.others.body, /Hammer/);
   // Old records without a prize still read well.
   const old = s.winnerMessages({carpenterName: "Ravi"});
   assert.doesNotMatch(old.others.body, /undefined/);
