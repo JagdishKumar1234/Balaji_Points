@@ -1,11 +1,18 @@
-# Release 1.1.7 (41)
+# Release 1.1.7 (Android 42, iOS 41)
 
 Built 2026-12-21 on branch `v1.1.6` (commit `0b683e5` plus the release fixes
-below). Android and iOS ship the same build.
+below).
 
 - Play Store had 38 (1.1.5). Codes 39 and 40 went to Apple only.
 - App Store had 1.1.6 approved, so this is a new version, 1.1.7.
-- Play release name: `41 (1.1.7)`.
+- **Android: 42.** Play release name: `42 (1.1.7)`.
+  - The first AAB (41, 92.1 MB) was replaced.
+  - 42 differs only in the festival launcher icons: 432 px WebP (1.0 MB
+    for all 20) instead of 1024 px PNG (22 MB).
+  - Use a new code in case 41 was already uploaded.
+- **iOS: 41.** The IPA (`build/ios/ipa/balaji_points.ipa`) is still current.
+  The icon change is Android-only; iOS keeps 1024 px icons, which its
+  single-size app icon needs.
 
 ## Go-live order (important)
 
@@ -51,6 +58,8 @@ Release fixes added 2026-12-21:
 - AppLoader replaces raw spinners (Festivals tab, branch statistics).
 - Placeholder on the "Minimum eligible users" field.
 - A stale test was updated.
+- Android festival icons are now 432 px WebP. `tool/import_festival_icons.py`
+  writes them this way and needs `cwebp`.
 
 Checks: Firestore rules 71/71, Cloud Functions 76/76 plus lint, Flutter
 1059/1059.
