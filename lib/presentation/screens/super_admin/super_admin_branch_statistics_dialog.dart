@@ -6,6 +6,7 @@ import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:balaji_points/core/models/super_admin_branch_summary.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
 import 'package:balaji_points/presentation/screens/super_admin/super_admin_loading_view.dart';
+import 'package:balaji_points/presentation/widgets/shared/app_loader.dart';
 import 'package:balaji_points/services/branch/branch_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -168,7 +169,7 @@ class _SuperAdminBranchStatisticsDialogState
                 );
               }
               if (!userSnap.hasData) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: AppLoader());
               }
 
               final summary = SuperAdminBranchSummary.fromDocuments(

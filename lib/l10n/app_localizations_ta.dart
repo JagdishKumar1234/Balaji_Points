@@ -4963,6 +4963,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get spinMinimumEligibleUsers => 'குறைந்தபட்ச தகுதியான பயனர்கள்';
 
   @override
+  String get spinMinimumEligibleHint => 'குறைந்தபட்ச எண்ணிக்கையை உள்ளிடவும்';
+
+  @override
   String spinMinimumStatus(String minimum, String eligible) {
     return 'குறைந்தபட்சம்: $minimum · தகுதியானவர்கள்: $eligible';
   }

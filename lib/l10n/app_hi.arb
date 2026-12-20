@@ -1724,6 +1724,7 @@
   "spinModeAutomatic": "ऑटोमैटिक",
   "spinModeManual": "एडमिन द्वारा",
   "spinMinimumEligibleUsers": "न्यूनतम योग्य उपयोगकर्ता",
+  "spinMinimumEligibleHint": "न्यूनतम संख्या दर्ज करें",
   "spinMinimumStatus": "न्यूनतम: {minimum} · योग्य: {eligible}",
   "@spinMinimumStatus": {
     "placeholders": {

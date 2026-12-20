@@ -437,8 +437,11 @@ service cloud.firestore {
     // ============================================
     // DAILY WINNERS COLLECTION (for easy lookup)
     // ============================================
+    // Public read, as before the server-side draw: members who log in with
+    // a PIN have no Firebase Auth on live (anonymous sign-in is off), and
+    // Home reads today's winner from this collection by document ID.
     match /daily_winners/{date} {
-      allow read: if canReadSpinRecord(resource.data);
+      allow read: if true;
       allow write: if false;
     }
 

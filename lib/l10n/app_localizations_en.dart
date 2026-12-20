@@ -4973,6 +4973,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spinMinimumEligibleUsers => 'Minimum eligible users';
 
   @override
+  String get spinMinimumEligibleHint => 'Enter minimum number';
+
+  @override
   String spinMinimumStatus(String minimum, String eligible) {
     return 'Minimum required: $minimum · Eligible: $eligible';
   }

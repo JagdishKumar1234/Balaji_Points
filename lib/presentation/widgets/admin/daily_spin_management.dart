@@ -512,6 +512,7 @@ class _SpinSettingsDialogState extends State<_SpinSettingsDialog> {
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: l10n.spinMinimumEligibleUsers,
+            hintText: l10n.spinMinimumEligibleHint,
             border: OutlineInputBorder(),
           ),
         ),

@@ -4962,6 +4962,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get spinMinimumEligibleUsers => 'न्यूनतम योग्य उपयोगकर्ता';
 
   @override
+  String get spinMinimumEligibleHint => 'न्यूनतम संख्या दर्ज करें';
+
+  @override
   String spinMinimumStatus(String minimum, String eligible) {
     return 'न्यूनतम: $minimum · योग्य: $eligible';
   }

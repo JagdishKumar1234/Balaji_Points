@@ -1724,6 +1724,7 @@
   "spinModeAutomatic": "தானியங்கி",
   "spinModeManual": "நிர்வாகி குலுக்கல்",
   "spinMinimumEligibleUsers": "குறைந்தபட்ச தகுதியான பயனர்கள்",
+  "spinMinimumEligibleHint": "குறைந்தபட்ச எண்ணிக்கையை உள்ளிடவும்",
   "spinMinimumStatus": "குறைந்தபட்சம்: {minimum} · தகுதியானவர்கள்: {eligible}",
   "@spinMinimumStatus": {
     "placeholders": {

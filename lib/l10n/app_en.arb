@@ -2860,6 +2860,7 @@
   "spinModeAutomatic": "Automatic",
   "spinModeManual": "Admin manual",
   "spinMinimumEligibleUsers": "Minimum eligible users",
+  "spinMinimumEligibleHint": "Enter minimum number",
   "spinMinimumStatus": "Minimum required: {minimum} · Eligible: {eligible}",
   "@spinMinimumStatus": {
     "placeholders": {

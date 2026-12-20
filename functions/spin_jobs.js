@@ -228,8 +228,8 @@ async function sendSpinReminders(db, messaging, opts = {}) {
  * Firestore transaction is the idempotency boundary for manual and scheduled
  * invocations alike.
  * @param {object} db - Firestore.
- * @param {{branchId: string, group: string, date: string,
- *   minEligible: number, source: string, actorId?: string}} options - Draw.
+ * @param {object} options - Draw: branchId, group, date, minEligible,
+ *   source and (optional) actorId.
  * @return {Promise<object>} Draw status and winner summary when completed.
  */
 async function conductSpin(db, options) {

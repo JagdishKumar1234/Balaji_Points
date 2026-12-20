@@ -70,14 +70,11 @@ void main() {
       'lib/presentation/widgets/admin/daily_spin_management.dart',
     );
     expect(admin, contains('DailySpinService()'));
-    expect(
-      'group: _group'.allMatches(admin).length,
-      greaterThanOrEqualTo(4),
-    );
+    expect('group: _group'.allMatches(admin).length, greaterThanOrEqualTo(4));
     final service = read('lib/services/spin/daily_spin_service.dart');
     expect(service, contains("'branchId': branchId,"));
     expect(service, contains("'group': group.id,"));
-    expect(service, contains('DailyWinnerScope.docId(branchId, group, date)'));
+    expect(service, contains('DailyWinnerScope.docId(branch, group, date)'));
     expect(
       read('lib/presentation/screens/admin/daily_spin_history_screen.dart'),
       contains('DailyWinnerScope.belongsTo('),

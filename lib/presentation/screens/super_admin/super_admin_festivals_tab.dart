@@ -1,3 +1,4 @@
+import 'package:balaji_points/presentation/widgets/shared/app_loader.dart';
 import 'package:balaji_points/services/festival/festival_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -317,10 +318,7 @@ class _SuperAdminFestivalsTabState extends State<SuperAdminFestivalsTab> {
                   OutlinedButton.icon(
                     onPressed: _syncing ? null : _syncTopic,
                     icon: _syncing
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const AppLoader(size: 18, strokeWidth: 2)
                         : const Icon(Icons.notifications_active_outlined),
                     label: const Text('Sync existing devices once'),
                   ),
@@ -353,7 +351,7 @@ class _SuperAdminFestivalsTabState extends State<SuperAdminFestivalsTab> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(36),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: AppLoader()),
             )
           else ...[
             if (annualCount > 0) ...[
@@ -398,10 +396,7 @@ class _SuperAdminFestivalsTabState extends State<SuperAdminFestivalsTab> {
                       ? null
                       : _saveDraft,
                   icon: _saving
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoader(size: 18, strokeWidth: 2)
                       : const Icon(Icons.save_outlined),
                   label: const Text('Save draft'),
                 ),
@@ -414,10 +409,7 @@ class _SuperAdminFestivalsTabState extends State<SuperAdminFestivalsTab> {
                       ? null
                       : _publish,
                   icon: _publishing
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoader(size: 18, strokeWidth: 2)
                       : const Icon(Icons.publish_rounded),
                   label: const Text('Publish calendar'),
                 ),

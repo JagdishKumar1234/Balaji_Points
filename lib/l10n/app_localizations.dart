@@ -9253,6 +9253,12 @@ abstract class AppLocalizations {
   /// **'Minimum eligible users'**
   String get spinMinimumEligibleUsers;
 
+  /// No description provided for @spinMinimumEligibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter minimum number'**
+  String get spinMinimumEligibleHint;
+
   /// No description provided for @spinMinimumStatus.
   ///
   /// In en, this message translates to:

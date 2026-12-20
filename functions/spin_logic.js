@@ -7,6 +7,11 @@ const DEFAULT_SETTINGS = {
   rewardMode: "none",
 };
 
+/**
+ * Fills a branch's spin settings with defaults and drops invalid values.
+ * @param {object} data - Stored spin_settings document, if any.
+ * @return {object} Normalized settings (spinTime, trade, professional).
+ */
 function settingsForBranch(data = {}) {
   const normalizeGroup = (group, fallback) => ({
     enabled: typeof group.enabled === "boolean" ? group.enabled :
@@ -29,6 +34,11 @@ function settingsForBranch(data = {}) {
   };
 }
 
+/**
+ * Whether [date] falls on a Sunday in India time.
+ * @param {Date} date - Moment to check.
+ * @return {boolean} True on Sundays (Asia/Kolkata).
+ */
 function isSundayInIndia(date) {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kolkata",
@@ -36,6 +46,12 @@ function isSundayInIndia(date) {
   }).format(date) === "Sun";
 }
 
+/**
+ * Whether [date] is exactly [time] (HH:mm) in India time.
+ * @param {Date} date - Moment to check.
+ * @param {string} time - Configured HH:mm slot.
+ * @return {boolean} True when the India clock shows [time].
+ */
 function isConfiguredTime(date, time) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
@@ -48,6 +64,11 @@ function isConfiguredTime(date, time) {
   return `${hour}:${minute}` === time;
 }
 
+/**
+ * YYYY-MM-DD day key of a timestamp in India time.
+ * @param {*} value - Firestore Timestamp, Date, string or number.
+ * @return {?string} Day key, or null for an empty or invalid value.
+ */
 function timestampDayKey(value) {
   if (!value) return null;
   const date = value.toDate ? value.toDate() : new Date(value);
@@ -60,6 +81,15 @@ function timestampDayKey(value) {
   }).format(date);
 }
 
+/**
+ * Members of [group] in [branchId] with a bill approved on [date].
+ * @param {Array<object>} bills - Approved bill documents.
+ * @param {Map<string, object>} usersById - Branch member profiles.
+ * @param {string} branchId - Branch document ID.
+ * @param {string} group - trade or professional.
+ * @param {string} date - YYYY-MM-DD day key.
+ * @return {Array<object>} Qualified candidates.
+ */
 function eligibleCandidates(bills, usersById, branchId, group, date) {
   const candidates = new Map();
   for (const bill of bills) {
