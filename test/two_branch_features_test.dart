@@ -175,12 +175,17 @@ void main() {
       'draw action follows configured automatic/manual category mode',
       () async {
         final spin = DailySpinService(firestore: db);
+        // 23:30 IST, after any draw time: an automatic group may then only
+        // be drawn by the scheduler. (Before its time the admin may draw it
+        // early, so the real clock made this fail after midnight.)
+        final lateEvening = DateTime.utc(2026, 11, 14, 18);
         for (final branch in [erode, karur]) {
           expect(
             await spin.canSpin(
               branchId: branch,
               group: LeaderboardGroup.trade,
               date: today,
+              now: lateEvening,
             ),
             isFalse,
             reason: '$branch trade is configured for automatic drawing',
@@ -190,6 +195,7 @@ void main() {
               branchId: branch,
               group: LeaderboardGroup.professional,
               date: today,
+              now: lateEvening,
             ),
             isTrue,
             reason: '$branch professional remains admin-manual',
