@@ -1056,6 +1056,9 @@ class AuthNotifier extends Notifier<AuthState> {
   // ── Logout ──────────────────────────────────────────────────────────────────
 
   Future<void> logout() async {
+    // A token save still waiting for this phone's token must not run for
+    // the user who is leaving.
+    _fcm.cancelPendingTokenSave();
     try {
       await _firebaseAuth.signOut();
       await _googleSignIn.signOut();

@@ -12,6 +12,7 @@ import '../../config/routes.dart';
 import '../../core/firebase/test_emulators.dart';
 import '../../core/logger.dart';
 import 'local_notification_service.dart';
+import 'pending_token_save.dart';
 import 'user_token_cleanup.dart';
 import '../auth/session_service.dart';
 import '../user/user_migration_service.dart';
@@ -32,6 +33,14 @@ class FCMService {
 
   String? _token;
   String? get token => _token;
+
+  /// A sign-in's token save that waits for the token to exist (iOS, before
+  /// the APNs token arrives). No retries on web: there the token comes from
+  /// the refresh event only.
+  late final PendingTokenSave _pendingSave = PendingTokenSave(
+    readToken: _readToken,
+    attempts: kIsWeb ? 0 : 150,
+  );
 
   /// Initialize FCM and permissions.
   /// Token fetch and Firestore save run in background so app shows faster.
@@ -64,6 +73,8 @@ class FCMService {
       _messaging.onTokenRefresh.listen((newToken) async {
         _token = newToken;
         AppLogger.info('🔄 FCM token refreshed');
+        // A sign-in that found no token yet knows exactly whose record it is.
+        if (await _pendingSave.tokenArrived(newToken)) return;
         await _saveTokenToFirestore(newToken);
       });
 
@@ -77,14 +88,29 @@ class FCMService {
   }
 
   Future<void> _getToken() async {
+    final token = await _readToken();
+    if (token == null) return; // the refresh event or a sign-in saves it
+    AppLogger.info('📲 FCM token: ${token.substring(0, 20)}...');
+    await _saveTokenToFirestore(token);
+  }
+
+  /// This phone's push token, or null while it has none. On iOS there is
+  /// none until Apple has given the app its APNs token (getToken() then
+  /// throws apns-token-not-set), which can take a while after a fresh
+  /// install. Never throws.
+  Future<String?> _readToken() async {
     try {
-      _token = await _messaging.getToken();
-      if (_token != null) {
-        AppLogger.info('📲 FCM token: ${_token!.substring(0, 20)}...');
-        await _saveTokenToFirestore(_token!);
+      if (!kIsWeb &&
+          Platform.isIOS &&
+          await _messaging.getAPNSToken() == null) {
+        return null;
       }
+      final token = await _messaging.getToken();
+      if (token != null) _token = token;
+      return token;
     } catch (e) {
-      AppLogger.error('Error getting FCM token', e);
+      AppLogger.info('Push token not ready yet: $e');
+      return null;
     }
   }
 
@@ -149,37 +175,35 @@ class FCMService {
 
   /// Saves this phone's push token on users/[docId] (merge). Used after a
   /// PIN login that has no Firebase UID.
+  /// If the phone has no token yet, it is saved as soon as it has one.
   Future<void> saveTokenForUserDoc(String docId) async {
     if (docId.isEmpty) return;
-    try {
-      final token = _token ?? await _messaging.getToken();
-      if (token == null) return;
-      _token = token;
-      await _firestore.collection('users').doc(docId).set({
-        'fcmToken': token,
-        'lastTokenUpdate': FieldValue.serverTimestamp(),
-        'platform': defaultTargetPlatform.name,
-      }, SetOptions(merge: true));
-      AppLogger.info('✅ FCM token saved to users/$docId (PIN login)');
-    } catch (e) {
-      AppLogger.error('Error saving FCM token after PIN login', e);
-    }
+    await _pendingSave.saveNowOrLater((token) async {
+      try {
+        await _firestore.collection('users').doc(docId).set({
+          'fcmToken': token,
+          'lastTokenUpdate': FieldValue.serverTimestamp(),
+          'platform': defaultTargetPlatform.name,
+        }, SetOptions(merge: true));
+        AppLogger.info('✅ FCM token saved to users/$docId (PIN login)');
+      } catch (e) {
+        AppLogger.error('Error saving FCM token after PIN login', e);
+      }
+    });
   }
 
-  /// Call after PIN login once migration has run.
+  /// Call after PIN login once migration has run. If the phone has no
+  /// token yet, it is saved as soon as it has one.
   Future<void> refreshTokenAfterLogin({
     required String uid,
     required String phone,
-  }) async {
-    try {
-      final token = await _messaging.getToken();
-      if (token == null) return;
-      _token = token;
-      await saveTokenForUser(token, uid: uid, phone: phone);
-    } catch (e) {
-      AppLogger.error('Error refreshing FCM token after login', e);
-    }
-  }
+  }) => _pendingSave.saveNowOrLater(
+    (token) => saveTokenForUser(token, uid: uid, phone: phone),
+  );
+
+  /// Drops a sign-in's token save still waiting for a token. Logout does
+  /// this, so the token never lands on the signed-out user's record.
+  void cancelPendingTokenSave() => _pendingSave.cancel();
 
   // ===============================
   // MESSAGE HANDLERS
@@ -269,6 +293,8 @@ class FCMService {
 
   /// Logout cleanup - removes FCM token from Firestore and FCM
   Future<void> deleteToken() async {
+    // Before anything that can fail: no waiting save may run after logout.
+    _pendingSave.cancel();
     try {
       // Prevent any pending navigation that could fire after logout.
       _pendingNavigation = false;
