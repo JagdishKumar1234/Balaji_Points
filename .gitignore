@@ -129,3 +129,6 @@ BUILD_REPORT.txt
 
 # Original catalog PDFs (hundreds of MB); compressed copies are uploaded to Storage
 docs/catelogue/
+
+# Test DB admin sign-in for tool/testdb_ui.sh (never commit)
+integration_test/testdb/testdb_login.json

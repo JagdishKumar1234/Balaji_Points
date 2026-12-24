@@ -1,0 +1,4 @@
+{
+ "TESTDB_ADMIN_EMAIL": "the Test DB branch admin's email",
+ "TESTDB_ADMIN_PASSWORD": "that admin's password"
+}
