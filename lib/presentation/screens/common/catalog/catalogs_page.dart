@@ -307,28 +307,34 @@ class _CategoryCard extends StatelessWidget {
                         ).copyWith(fontSize: 16, fontWeight: FontWeight.w800),
                       ),
                     ),
-                    const Spacer(),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: AppRadius.pill,
-                          border: Border.all(
-                            color: AppColors.gold.withValues(alpha: 0.6),
+                    // All the free width goes to the count, right-aligned
+                    // (a Spacer here would take half of it and cut
+                    // "15 catalogs" short).
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
                           ),
-                        ),
-                        child: Text(
-                          l10n.catalogCount(count),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.caption(color: AppColors.gold)
-                              .copyWith(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          decoration: BoxDecoration(
+                            borderRadius: AppRadius.pill,
+                            border: Border.all(
+                              color: AppColors.gold.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          child: Text(
+                            l10n.catalogCount(count),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption(color: AppColors.gold)
+                                .copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
                         ),
                       ),
                     ),

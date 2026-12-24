@@ -189,11 +189,14 @@ void main() {
           'sortOrder': -100 + i,
           'catalogCount': 1,
         });
-        await db.collection('catalogs').doc('x$i').set({
-          'categoryId': 'c$i',
-          'title': 'Catalog $i',
-          'pdfUrl': 'https://example.com/x$i.pdf',
-        });
+        // Two-digit counts too: the pill must show "15 catalogs" whole.
+        for (var j = 0; j < (i.isEven ? 15 : 1); j++) {
+          await db.collection('catalogs').doc('x${i}_$j').set({
+            'categoryId': 'c$i',
+            'title': 'Catalog $i $j',
+            'pdfUrl': 'https://example.com/x${i}_$j.pdf',
+          });
+        }
       }
     }
 
@@ -240,6 +243,12 @@ void main() {
         if (text.evaluate().isEmpty) continue;
         final paragraph = tester.renderObject<RenderParagraph>(text);
         expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      }
+      final counts = find.text('15 catalogs');
+      expect(counts, findsWidgets);
+      for (final e in counts.evaluate()) {
+        final paragraph = e.renderObject! as RenderParagraph;
+        expect(paragraph.didExceedMaxLines, isFalse, reason: '15 catalogs');
       }
     }
 
