@@ -8,10 +8,12 @@ import 'package:balaji_points/core/points/leaderboard_group.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
 import 'package:balaji_points/presentation/widgets/shared/app_loader.dart';
 import 'package:balaji_points/presentation/widgets/shared/group_labels.dart';
+import 'package:balaji_points/services/auth/admin_sign_in_check.dart';
 import 'package:balaji_points/services/branch/current_branch_service.dart';
 import 'package:balaji_points/services/branch/daily_winner_scope.dart';
 import 'package:balaji_points/services/spin/daily_spin_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -94,13 +96,24 @@ class _DailySpinManagementState extends State<DailySpinManagement>
         _snack(l10n.spinSettingsSaved);
       }
     } catch (e) {
-      if (mounted) {
-        _snack(
-          AppLocalizations.of(context)!.error2(e.toString()),
-          color: AppColors.error,
-        );
-      }
+      if (mounted) _snack(_errorText(e), color: AppColors.error);
     }
+  }
+
+  /// The message for a failed spin or settings call. When the server refused
+  /// because the admin has no Firebase sign-in, asks them to log in again
+  /// instead of showing "permission-denied".
+  String _errorText(Object error) {
+    final l10n = AppLocalizations.of(context)!;
+    bool signedIn;
+    try {
+      signedIn = firebase_auth.FirebaseAuth.instance.currentUser != null;
+    } catch (_) {
+      signedIn = false;
+    }
+    return AdminSignInCheck.needsLoginAgain(error, signedIn: signedIn)
+        ? l10n.sessionExpired
+        : l10n.error2(error.toString());
   }
 
   void _snack(String text, {Color? color, IconData? icon}) {
@@ -162,7 +175,7 @@ class _DailySpinManagementState extends State<DailySpinManagement>
         builder: (_) => _WinDialog(win: win),
       );
     } catch (e) {
-      _snack(l10n.error2(e.toString()), color: AppColors.error);
+      if (mounted) _snack(_errorText(e), color: AppColors.error);
     } finally {
       if (mounted) {
         setState(() {
@@ -737,20 +750,23 @@ Widget _avatar(BuildContext context, String? url, {double size = 44}) {
   );
 }
 
-Widget _emptyNote(BuildContext context, String text) => Container(
-  padding: const EdgeInsets.all(14),
-  decoration: BoxDecoration(
-    color: context.themeSoftSurface,
-    borderRadius: AppRadius.md12,
-  ),
-  child: Text(
-    text,
-    textAlign: TextAlign.center,
-    style: AppTypography.bodyMedium().copyWith(
-      color: context.themeTextSecondary,
-    ),
-  ),
-);
+/// A read that failed shows [error] text in the error colour, so a refused
+/// read is never mistaken for "no winners".
+Widget _emptyNote(BuildContext context, String text, {bool error = false}) =>
+    Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.themeSoftSurface,
+        borderRadius: AppRadius.md12,
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: AppTypography.bodyMedium().copyWith(
+          color: error ? context.themeError : context.themeTextSecondary,
+        ),
+      ),
+    );
 
 /// Today's winner of the selected group in this branch.
 class _TodaysWinner extends StatelessWidget {
@@ -790,6 +806,8 @@ class _TodaysWinner extends StatelessWidget {
                   padding: EdgeInsets.all(12),
                   child: Center(child: AppLoader()),
                 )
+              : snap.hasError
+              ? _emptyNote(context, l10n.errorLoadingData, error: true)
               : winners.isEmpty
               ? _emptyNote(context, l10n.noWinnersYetToday)
               : Column(
@@ -888,6 +906,8 @@ class _MonthWinners extends StatelessWidget {
                   padding: EdgeInsets.all(12),
                   child: Center(child: AppLoader()),
                 )
+              : snap.hasError
+              ? _emptyNote(context, l10n.errorLoadingData, error: true)
               : winners.isEmpty
               ? _emptyNote(context, l10n.noWinnersThisMonthYet)
               : Column(

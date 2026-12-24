@@ -429,8 +429,15 @@ service cloud.firestore {
     // ============================================
     // DAILY PRIZE WINNERS COLLECTION
     // ============================================
+    // Public read, like daily_winners: each document is the same winner
+    // record the draw writes to daily_winners. The admin Spin screen and the
+    // history calendar read it. An admin whose app opened from the saved
+    // login session can have no Firebase sign-in (logged in before
+    // adminPinSignIn existed, or it failed), and the app still shows the
+    // admin screens, so requiring auth here broke the Spin screen
+    // (2026-12-24). Only Cloud Functions write it.
     match /daily_prize_winners/{winnerId} {
-      allow read: if canReadSpinRecord(resource.data);
+      allow read: if true;
       allow write: if false;
     }
 
@@ -445,16 +452,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Draw time, mode and minimum per group: nothing private. Public read
+    // for the same reason as daily_prize_winners. Changed only through the
+    // updateDailySpinSettings function, which checks the admin.
     match /spin_settings/{branchId} {
-      allow read: if canManageSpinBranch(branchId);
+      allow read: if true;
       allow write: if false;
     }
 
+    // Completed draws (the winner record) and skipped draws (reason and
+    // counts). Public read for the same reason as daily_prize_winners.
     match /spin_history/{historyId} {
-      allow read: if resource.data.branchId is string
-          && canManageSpinBranch(resource.data.branchId);
+      allow read: if true;
       allow write: if false;
     }
+
+    // Lists which members bought on the day: branch admins and super admins
+    // only. The app does not read it.
 
     match /spin_eligibility/{eligibilityId} {
       allow read: if resource.data.branchId is string

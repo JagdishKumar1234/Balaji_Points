@@ -15,6 +15,7 @@ import 'package:balaji_points/core/design/responsive_typography.dart';
 import 'package:balaji_points/core/logger.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
 import 'package:balaji_points/presentation/widgets/shared/auth_background.dart';
+import 'package:balaji_points/services/auth/admin_sign_in_check.dart';
 import 'package:balaji_points/services/auth/biometric_service.dart';
 import 'package:balaji_points/services/auth/session_service.dart';
 import 'package:balaji_points/services/auth/account_approval_service.dart';
@@ -97,10 +98,12 @@ class _SplashPageState extends State<SplashPage> {
           }
         }
 
-        FCMService().processPendingNavigation();
-
         final role = await _sessionService.getUserRole();
         if (!mounted) return;
+        if (await _adminMustLogInAgain(role)) return;
+        if (!mounted) return;
+
+        FCMService().processPendingNavigation();
 
         final normalizedRole = role?.trim().toLowerCase();
         if (normalizedRole == 'super_admin') {
@@ -123,6 +126,33 @@ class _SplashPageState extends State<SplashPage> {
     } catch (_) {
       if (mounted) context.go('/login');
     }
+  }
+
+  /// An admin or super admin whose saved session has no Firebase sign-in is
+  /// sent to log in again: without one the server refuses the Spin draw,
+  /// spin settings, enquiries and catalog editing (see [AdminSignInCheck]).
+  /// When the sign-in state cannot be told (timeout, Firebase error), the
+  /// session is kept, as before.
+  Future<bool> _adminMustLogInAgain(String? role) async {
+    if (!AdminSignInCheck.isAdminRole(role)) return false;
+    final String? uid;
+    try {
+      uid = await AdminSignInCheck().restoredUid();
+    } catch (e) {
+      AppLogger.warning('Splash: could not tell the admin sign-in: $e');
+      return false;
+    }
+    if (!AdminSignInCheck.needsFreshLogin(role: role, firebaseUid: uid)) {
+      return false;
+    }
+    AppLogger.startup('Splash: admin session has no Firebase sign-in.');
+    await _sessionService.clearSession();
+    if (!mounted) return true;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final message = AppLocalizations.of(context)!.sessionExpired;
+    context.go('/login');
+    messenger?.showSnackBar(SnackBar(content: Text(message)));
+    return true;
   }
 
   Future<void> _recheckApproval() async {

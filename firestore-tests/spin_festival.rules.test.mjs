@@ -64,6 +64,10 @@ beforeEach(async () => {
 const as = (uid, email) =>
   env.authenticatedContext(uid, email ? { email, email_verified: true } : {}).firestore();
 const pinMember = () => env.unauthenticatedContext().firestore(); // no Firebase Auth on live
+// A branch admin whose app opened from the saved login session without a
+// Firebase sign-in (logged in before adminPinSignIn, or it failed). The app
+// still shows the admin screens, so their reads must not need auth.
+const adminWithoutSignIn = () => env.unauthenticatedContext().firestore();
 const superAdmin = () => as('sa', SUPER_EMAIL);
 const secondSuperAdmin = () => as('sa2', SECOND_SUPER_EMAIL);
 const branchAdmin = () => as('admin1');
@@ -100,35 +104,45 @@ test('1.1.5 admin spin write (addDoc to daily_prize_winners) is now denied', asy
 });
 
 // ── Admin Daily Spin screen queries ────────────────────────────────────────
-test('branch admin lists own branch winners, history, settings', async () => {
-  const db = branchAdmin();
-  await assertSucceeds(getDocs(byBranch(db, 'daily_prize_winners', 'b1')));
-  await assertSucceeds(getDocs(byBranch(db, 'spin_history', 'b1')));
-  await assertSucceeds(getDoc(doc(db, 'spin_settings/b1')));
-  await assertSucceeds(getDoc(doc(db, `daily_winners/${TRADE_ID}`)));
+// Every read the admin Spin screen makes, exactly as the app makes it.
+const loadSpinScreen = async (db, branchId) => {
+  await assertSucceeds(getDoc(doc(db, `spin_settings/${branchId}`)));
+  await assertSucceeds(getDocs(byBranch(db, 'daily_prize_winners', branchId)));
+  await assertSucceeds(getDocs(byBranch(db, 'spin_history', branchId)));
+  await assertSucceeds(getDoc(doc(db, `daily_winners/${branchId}_trade_${DATE}`)));
+};
+test('branch admin loads the Spin screen', async () => {
+  await loadSpinScreen(branchAdmin(), 'b1');
 });
-test('branch admin cannot read another branch\'s spin data', async () => {
-  const db = branchAdmin();
-  await assertFails(getDocs(byBranch(db, 'daily_prize_winners', 'b2')));
-  await assertFails(getDocs(byBranch(db, 'spin_history', 'b2')));
-  await assertFails(getDoc(doc(db, 'spin_settings/b2')));
-  await assertFails(getDocs(byBranch(otherBranchAdmin(), 'spin_history', 'b1')));
+test('admin without a Firebase sign-in still loads the Spin screen (2026-12-24 bug)', async () => {
+  await loadSpinScreen(adminWithoutSignIn(), 'b1');
 });
-test('admin queries without a branch filter are denied', async () => {
-  await assertFails(getDocs(collection(branchAdmin(), 'daily_prize_winners')));
-  await assertFails(getDocs(collection(branchAdmin(), 'spin_history')));
+test('Spin settings opens for a branch that has never saved settings', async () => {
+  const snap = await assertSucceeds(getDoc(doc(adminWithoutSignIn(), 'spin_settings/b_new')));
+  if (snap.exists()) throw new Error('expected no doc');
 });
-test('both super admins read any branch', async () => {
-  for (const db of [superAdmin(), secondSuperAdmin()]) {
-    await assertSucceeds(getDocs(byBranch(db, 'daily_prize_winners', 'b2')));
-    await assertSucceeds(getDocs(byBranch(db, 'spin_history', 'b2')));
-    await assertSucceeds(getDoc(doc(db, 'spin_settings/b2')));
+test('both super admins load any branch\'s Spin screen', async () => {
+  for (const db of [superAdmin(), secondSuperAdmin()]) await loadSpinScreen(db, 'b2');
+});
+test('winners, history and settings are public reads, like daily_winners', async () => {
+  for (const db of [pinMember(), emailMember(), otherBranchAdmin()]) {
+    await assertSucceeds(getDoc(doc(db, 'spin_settings/b1')));
+    await assertSucceeds(getDoc(doc(db, `daily_prize_winners/${TRADE_ID}`)));
+    await assertSucceeds(getDoc(doc(db, `spin_history/${TRADE_ID}`)));
   }
 });
-test('members cannot read spin settings, history or eligibility', async () => {
+
+// ── Eligibility lists member IDs: admins of that branch only ──────────────
+test('branch admin reads own branch eligibility', async () => {
+  await assertSucceeds(getDoc(doc(branchAdmin(), `spin_eligibility/${TRADE_ID}`)));
+  await assertSucceeds(getDocs(byBranch(branchAdmin(), 'spin_eligibility', 'b1')));
+  await assertSucceeds(getDoc(doc(superAdmin(), `spin_eligibility/${TRADE_ID}`)));
+});
+test('eligibility is hidden from other branches, members and the signed-out', async () => {
+  await assertFails(getDoc(doc(otherBranchAdmin(), `spin_eligibility/${TRADE_ID}`)));
+  await assertFails(getDocs(byBranch(otherBranchAdmin(), 'spin_eligibility', 'b1')));
+  await assertFails(getDocs(collection(branchAdmin(), 'spin_eligibility')));
   for (const db of [pinMember(), emailMember()]) {
-    await assertFails(getDoc(doc(db, 'spin_settings/b1')));
-    await assertFails(getDoc(doc(db, `spin_history/${TRADE_ID}`)));
     await assertFails(getDoc(doc(db, `spin_eligibility/${TRADE_ID}`)));
   }
 });
