@@ -992,10 +992,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
           title: data['title'] as String? ?? l10n.notification,
           body: data['body'] as String? ?? '',
           time: _formatTimestamp(data['sentAt'] as Timestamp?),
+          imageUrl: _photoOf(data),
           onTap: () => _handleNotificationTap(data, type),
         ),
       ),
     );
+  }
+
+  /// An announcement's photo: on the record, or in its data.
+  static String? _photoOf(Map<String, dynamic> data) {
+    final inner = data['data'];
+    final url = data['imageUrl'] ?? (inner is Map ? inner['imageUrl'] : null);
+    return url is String && url.trim().isNotEmpty ? url.trim() : null;
   }
 
   /// A tap opens the screen of the notification's category. Admin alerts

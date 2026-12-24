@@ -183,8 +183,9 @@ class _SendGreetingPageState extends State<SendGreetingPage> {
 
   Future<void> _sendGreetingNotificationToCarpenters(
     String message,
-    String greetingId,
-  ) async {
+    String greetingId, {
+    String? imageUrl,
+  }) async {
     try {
       // Fetch all carpenters with FCM tokens
       final snapshot = await _firestore
@@ -216,6 +217,11 @@ class _SendGreetingPageState extends State<SendGreetingPage> {
               'createdAt': Timestamp.now(),
               'data': {
                 'greetingId': greetingId,
+                // Listed under "Announcement" (not festival greetings).
+                'category': 'general',
+                // Shown in the push and on the notification card.
+                if (imageUrl != null && imageUrl.isNotEmpty)
+                  'imageUrl': imageUrl,
                 'screen': '/home', // Deep link to home screen
               },
             });
@@ -325,15 +331,16 @@ class _SendGreetingPageState extends State<SendGreetingPage> {
           batch.update(doc.reference, {'active': false});
         }
 
-        // Create new greeting
+        // Create new greeting: shown for 24 hours from now.
+        final postedAt = DateTime.now();
         final newGreeting = GreetingItem(
           id: '',
           message: message,
-          createdAt: DateTime.now(),
+          createdAt: postedAt,
           createdBy: currentUserId,
           active:
               _showInApp, // Only active if AppLocalizations.of(context)!.showInApp is checked
-          expiresAt: null,
+          expiresAt: postedAt.add(GreetingItem.validFor),
           imageUrl: finalImageUrl,
         );
 
@@ -341,11 +348,11 @@ class _SendGreetingPageState extends State<SendGreetingPage> {
         greetingId = greetingRef.id;
         batch.set(greetingRef, {
           'message': newGreeting.message,
-          'createdAt': Timestamp.now(),
+          'createdAt': Timestamp.fromDate(postedAt),
           'createdBy': currentUserId,
           'active':
               _showInApp, // Only active if AppLocalizations.of(context)!.showInApp is checked
-          'expiresAt': null,
+          'expiresAt': Timestamp.fromDate(newGreeting.expiresAt!),
           'imageUrl': finalImageUrl,
           // Shown only to carpenters of this admin's branch.
           'branchId': CurrentBranchService.adminBranchId,
@@ -357,7 +364,11 @@ class _SendGreetingPageState extends State<SendGreetingPage> {
 
       // Send FCM notification to all carpenters (if In-App is enabled)
       if (_showInApp) {
-        await _sendGreetingNotificationToCarpenters(message, greetingId);
+        await _sendGreetingNotificationToCarpenters(
+          message,
+          greetingId,
+          imageUrl: finalImageUrl,
+        );
       }
 
       // WhatsApp/SMS: show confirmation list

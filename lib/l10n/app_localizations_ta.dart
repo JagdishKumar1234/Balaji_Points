@@ -4338,6 +4338,23 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String catalogCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count வகைகள்',
+      one: '1 வகை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogViewCards => 'அட்டை காட்சி';
+
+  @override
+  String get catalogViewList => 'பட்டியல் காட்சி';
+
+  @override
   String catalogPages(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5786,4 +5803,26 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get superAdminStatisticsShort => 'புள்ளிவிவரம்';
+
+  @override
+  String get offersSharedReadOnly => 'இந்த ஆஃபர்கள் எல்லா கிளைகளிலும் ஒன்றே. சூப்பர் நிர்வாகி மட்டுமே அவற்றைச் சேர்க்கவோ மாற்றவோ முடியும்.';
+
+  @override
+  String get spinRules => 'குலுக்கல் விதிகள்';
+
+  @override
+  String get spinCategoryOff => 'நிறுத்தம்';
+
+  @override
+  String spinRuleLine(String mode, String minimum) {
+    return '$mode · குறைந்தது $minimum';
+  }
+
+  @override
+  String get spinRulesBranchNote => 'இந்த விதிகள் உங்கள் கிளைக்கு மட்டும். ஒவ்வொரு கிளையும் குறைந்தது 3 உடன் தொடங்கும்.';
+
+  @override
+  String spinEarlyHint(String time) {
+    return 'தானியங்கி குலுக்கல் $time. அதற்கு முன்பே நீங்கள் குலுக்கலாம்.';
+  }
 }

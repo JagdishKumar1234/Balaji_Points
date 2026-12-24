@@ -355,25 +355,21 @@ service cloud.firestore {
     // OFFERS COLLECTION
     // ============================================
     match /offers/{offerId} {
-      // Anyone can read offers (for display to carpenters)
+      // Anyone can read offers (members, and guests before login).
       allow read: if true;
 
-      // Allow admin to create offers (validated at app level)
-      // Validation: Ensure required fields are present
-      allow create: if request.resource.data.title != null
-                    && request.resource.data.description != null
-                    && request.resource.data.points != null
-                    && request.resource.data.isActive != null;
-
-      // Allow admin to update offers (validated at app level)
-      // Validation: Ensure core fields remain consistent
-      allow update: if request.resource.data.title != null
-                    && request.resource.data.description != null
-                    && request.resource.data.points != null
-                    && request.resource.data.isActive != null;
-
-      // Allow admin to delete offers (validated at app level)
-      allow delete: if true; // App-level validation ensures only admins can delete
+      // Every branch shows the same offers, so only the super admin adds,
+      // changes or deletes them, and an offer never belongs to one branch.
+      function isSharedOfferData() {
+        return request.resource.data.title != null
+            && request.resource.data.description != null
+            && request.resource.data.points != null
+            && request.resource.data.isActive != null
+            && request.resource.data.get('branchId', '') == '';
+      }
+      allow create, update: if hasConfiguredSuperAdminProfile()
+                            && isSharedOfferData();
+      allow delete: if hasConfiguredSuperAdminProfile();
     }
 
     // ============================================

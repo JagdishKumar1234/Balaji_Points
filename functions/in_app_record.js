@@ -25,4 +25,17 @@ function inAppRecordFor(queueId, doc, pushStatus, sentAt) {
   };
 }
 
-module.exports = {inAppRecordFor};
+/**
+ * The picture a push shows (an announcement's photo), or null. Only an
+ * https link is used: FCM rejects anything else and the push would fail.
+ * @param {object} doc - The queued notification.
+ * @return {string|null} The photo link.
+ */
+function pushImageFor(doc) {
+  const url = doc && doc.data && doc.data.imageUrl;
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  return /^https:\/\/\S+$/.test(trimmed) ? trimmed : null;
+}
+
+module.exports = {inAppRecordFor, pushImageFor};

@@ -78,11 +78,15 @@ enum NotificationCategory {
       case 'pointsMilestone':
         return points;
       case 'dailySpinWon':
+      case 'spinWinner':
+      case 'spinResult':
         return dailySpin;
       case 'newOfferAvailable':
       case 'offerRedeemed':
         return offer;
+      // A branch admin's announcement; festival greetings are their own.
       case 'greeting':
+        return general;
       case 'festivalGreeting':
         return festival;
       case 'accountApproved':

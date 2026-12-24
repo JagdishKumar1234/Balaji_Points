@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
-    <color name="notification_color">#FF6B35</color>
+    <!-- Brand navy (AppColors.primary): tints the notification icon. -->
+    <color name="notification_color">#0B1F3A</color>
 </resources>

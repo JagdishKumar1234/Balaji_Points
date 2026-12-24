@@ -10,9 +10,9 @@
  *  5. onBranchRenamed / onRoleRenamed – copy renamed branch / role names onto users
  *  6. onMemberSignUp             – mark a new member sign-up pending + push the branch admin
  *  7. reviewMemberAccount        – the member's branch admin approves or rejects a sign-up
- *  8. onDailyWinnerCreated       – push the spin winner and the rest of their group
+ *  8. onDailyWinnerCreated       – push the spin winner to the branch (4 roles + admins)
  *  9. spinReminder               – 9 PM IST: remind branch admins of pending bills
- * 10. dailySpinScheduler         – configured automatic draws, Asia/Kolkata
+ * 10. dailySpinScheduler         – admin reminder + automatic draws, IST
  * 11. deleteMemberAccount        – branch admin deletes a member with their data
  * 12. changeMemberBranchRole     – branch admin fixes a member's branch / role
  *
@@ -34,7 +34,7 @@ admin.initializeApp();
 const db = admin.firestore();
 const SUPER_ADMIN_EMAIL = "aaijitechstudio@gmail.com";
 const {isPointsResetMember} = require("./points_reset_members");
-const {inAppRecordFor} = require("./in_app_record");
+const {inAppRecordFor, pushImageFor} = require("./in_app_record");
 const {isFutureBillDate, indiaDayBounds} = require("./bill_date");
 const pinSignIn = require("./admin_pin_signin");
 const approval = require("./account_approval");
@@ -46,6 +46,7 @@ const spinLogic = require("./spin_logic");
 const festivalLogic = require("./festival_logic");
 const festivalAdmin = require("./festival_admin");
 const festivalJobs = require("./festival_jobs");
+const announcements = require("./announcements");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 
 /**
@@ -686,17 +687,26 @@ exports.processNotificationQueue = onDocumentCreated(
         const channelId = isHighPriority ?
           "balaji_points_important" : "balaji_points_default";
 
+        // An announcement's photo shows in the push (Android big picture;
+        // iOS needs mutable-content for a notification service extension).
+        const image = pushImageFor(doc);
         await admin.messaging().send({
           token: fcmToken,
-          notification: {title: title || "Balaji Points", body: body || ""},
+          notification: {
+            title: title || "Balaji Points",
+            body: body || "",
+            ...(image ? {imageUrl: image} : {}),
+          },
           data: dataPayload,
           android: {
             priority: doc.priority === "high" ? "high" : "normal",
             notification: {channelId, sound: "default"},
           },
           apns: {
-            payload: {aps: {sound: "default"}},
-            fcmOptions: {},
+            payload: {
+              aps: {sound: "default", ...(image ? {"mutable-content": 1} : {})},
+            },
+            fcmOptions: image ? {imageUrl: image} : {},
           },
         });
 
@@ -1435,8 +1445,9 @@ exports.sendRoleBroadcast = onCall(async (request) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 8. onDailyWinnerCreated – the admin's daily draw was saved: the winner gets
-//    "You won today's spin!", the rest of their group "Today's winner: ...".
+// 8. onDailyWinnerCreated – a daily draw was saved: the winner gets "You won
+//    today's spin!"; every member of the branch (all 4 roles) and the
+//    branch admins get "Today's winner: ...".
 // ─────────────────────────────────────────────────────────────────────────────
 exports.onDailyWinnerCreated = onDocumentCreated(
     "daily_winners/{docId}",
@@ -1464,14 +1475,21 @@ exports.spinReminder = onSchedule(
 );
 
 /**
- * Runs branch-configured automatic draws at five-minute intervals. Branch
- * settings choose the exact India-time slot; the draw itself is idempotent.
+ * Every five minutes: reminds each branch's admins 30 minutes before that
+ * branch's draw time, then runs the automatic draws due now (each branch
+ * picks its own India-time slot; a draw is idempotent). Admins are told
+ * when an automatic draw could not run.
  */
 exports.dailySpinScheduler = onSchedule(
     {schedule: "*/5 * * * *", timeZone: "Asia/Kolkata"},
     async () => {
-      const res = await spinJobs.runScheduledDraws(db);
-      console.log("[dailySpinScheduler]", JSON.stringify(res));
+      const messaging = admin.messaging();
+      const reminders = await spinJobs.sendSpinReminders(db, messaging);
+      const draws = await spinJobs.runScheduledDraws(db, {messaging});
+      if (reminders.length || draws.length) {
+        console.log("[dailySpinScheduler]",
+            JSON.stringify({reminders, draws}));
+      }
     },
 );
 
@@ -1538,6 +1556,18 @@ exports.festivalNotificationScheduler = onSchedule(
     },
 );
 
+// A branch admin's announcement shows for 24 hours. The app checks the time
+// itself; this switches older ones off for app versions that do not.
+exports.expireAnnouncements = onSchedule(
+    {schedule: "every 60 minutes", timeZone: "Asia/Kolkata"},
+    async () => {
+      const result = await announcements.expireAnnouncements(db);
+      if (result.expired.length > 0) {
+        console.log("[expireAnnouncements]", JSON.stringify(result));
+      }
+    },
+);
+
 exports.onFestivalTopicTokenChanged = onDocumentWritten(
     "users/{userId}",
     async (event) => {
@@ -1584,8 +1614,7 @@ exports.syncFestivalTopicMembers = onCall(
 );
 
 /**
- * Branch admins can configure their own spin schedule and categories;
- * super admins can configure any existing branch.
+ * The branch's own admin, or the super admin, may run a branch's draw.
  * @param {object} request - Callable request.
  * @param {string} branchId - Branch document ID.
  * @return {Promise<object>} Saved settings.
@@ -1610,6 +1639,11 @@ async function requireSpinAdmin(request, branchId) {
   return {uid: request.auth.uid, isSuperAdmin};
 }
 
+/**
+ * Saves one branch's spin rules: draw time, and each group's on/off,
+ * automatic/manual and minimum. Each branch admin sets their own branch's
+ * rules as they need.
+ */
 exports.updateDailySpinSettings = onCall(async (request) => {
   const branchId = String(request.data && request.data.branchId || "").trim();
   if (!branchId) {
@@ -1657,19 +1691,19 @@ exports.conductDailySpin = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "Choose a valid branch and group.");
   }
   const actor = await requireSpinAdmin(request, branchId);
-  const configDoc = await db.collection("spin_settings").doc(branchId).get();
-  const settings = spinLogic.settingsForBranch(
-      configDoc.exists ? configDoc.data() : {});
+  const settings = await spinJobs.loadBranchSettings(db, branchId);
   const category = settings[group];
   if (!category.enabled) {
     throw new HttpsError("failed-precondition",
         "This spin category is currently disabled.");
   }
-  if (category.mode !== "manual") {
-    throw new HttpsError("failed-precondition",
-        "This category is scheduled for automatic drawing.");
-  }
   const now = new Date();
+  // An automatic group can still be drawn by hand before its draw time.
+  if (category.mode !== "manual" &&
+      !spinLogic.isBeforeTime(now, settings.spinTime)) {
+    throw new HttpsError("failed-precondition",
+        "Today's automatic draw time has passed.");
+  }
   const date = spinLogic.timestampDayKey(now);
   if (data.date && data.date !== date) {
     throw new HttpsError("failed-precondition",

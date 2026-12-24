@@ -1520,6 +1520,9 @@
   "catalogs": "कैटलॉग",
   "catalogsSubtitle": "श्रेणी अनुसार उत्पाद कैटलॉग",
   "catalogCount": "{count, plural, =1{1 कैटलॉग} other{{count} कैटलॉग}}",
+  "catalogCategoryCount": "{count, plural, =1{1 श्रेणी} other{{count} श्रेणियाँ}}",
+  "catalogViewCards": "कार्ड व्यू",
+  "catalogViewList": "लिस्ट व्यू",
   "catalogPages": "{count, plural, =1{1 पेज} other{{count} पेज}}",
   "catalogView": "देखें",
   "catalogShare": "शेयर करें",
@@ -1988,5 +1991,11 @@
   "superAdminSummaryAndroidUsers": "Android उपयोगकर्ता",
   "superAdminSummaryTotal": "कुल",
   "superAdminStatistics": "आंकड़े",
-  "superAdminStatisticsShort": "आंकड़े"
+  "superAdminStatisticsShort": "आंकड़े",
+  "offersSharedReadOnly": "ये ऑफर्स हर शाखा में एक जैसे हैं। केवल सुपर एडमिन इन्हें जोड़ या बदल सकते हैं।",
+  "spinRules": "स्पिन नियम",
+  "spinCategoryOff": "बंद",
+  "spinRuleLine": "{mode} · न्यूनतम {minimum}",
+  "spinRulesBranchNote": "ये नियम केवल आपकी शाखा के लिए हैं। हर शाखा न्यूनतम 3 से शुरू होती है।",
+  "spinEarlyHint": "ऑटोमैटिक ड्रॉ {time} पर। आप पहले भी स्पिन कर सकते हैं।"
 }

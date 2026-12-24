@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
+import '../../core/design/app_colors.dart';
 import '../../core/firebase/test_emulators.dart';
 import '../../core/logger.dart';
 import '../../config/routes.dart';
@@ -39,8 +40,10 @@ class LocalNotificationService {
 
     try {
       // Android initialization settings
+      // White house + B on transparent (res/drawable-*/ic_stat_notification),
+      // like pushes from the server (AndroidManifest default icon).
       const androidSettings = AndroidInitializationSettings(
-        '@mipmap/ic_launcher',
+        'ic_stat_notification',
       );
 
       // iOS initialization settings. Screenshot runs never ask: the system
@@ -161,6 +164,10 @@ class LocalNotificationService {
         showWhen: true,
         enableVibration: true,
         playSound: true,
+        icon: 'ic_stat_notification',
+        color: AppColors.primary,
+        // The full-colour app logo beside the text.
+        largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
       );
 
       const iosDetails = DarwinNotificationDetails(

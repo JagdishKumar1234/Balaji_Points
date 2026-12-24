@@ -1520,6 +1520,9 @@
   "catalogs": "கேட்லாக்",
   "catalogsSubtitle": "வகை வாரியாக தயாரிப்பு கேட்லாக்குகள்",
   "catalogCount": "{count, plural, =1{1 கேட்லாக்} other{{count} கேட்லாக்குகள்}}",
+  "catalogCategoryCount": "{count, plural, =1{1 வகை} other{{count} வகைகள்}}",
+  "catalogViewCards": "அட்டை காட்சி",
+  "catalogViewList": "பட்டியல் காட்சி",
   "catalogPages": "{count, plural, =1{1 பக்கம்} other{{count} பக்கங்கள்}}",
   "catalogView": "பார்க்க",
   "catalogShare": "பகிர்",
@@ -1988,5 +1991,11 @@
   "superAdminSummaryAndroidUsers": "Android பயனர்கள்",
   "superAdminSummaryTotal": "மொத்தம்",
   "superAdminStatistics": "புள்ளிவிவரங்கள்",
-  "superAdminStatisticsShort": "புள்ளிவிவரம்"
+  "superAdminStatisticsShort": "புள்ளிவிவரம்",
+  "offersSharedReadOnly": "இந்த ஆஃபர்கள் எல்லா கிளைகளிலும் ஒன்றே. சூப்பர் நிர்வாகி மட்டுமே அவற்றைச் சேர்க்கவோ மாற்றவோ முடியும்.",
+  "spinRules": "குலுக்கல் விதிகள்",
+  "spinCategoryOff": "நிறுத்தம்",
+  "spinRuleLine": "{mode} · குறைந்தது {minimum}",
+  "spinRulesBranchNote": "இந்த விதிகள் உங்கள் கிளைக்கு மட்டும். ஒவ்வொரு கிளையும் குறைந்தது 3 உடன் தொடங்கும்.",
+  "spinEarlyHint": "தானியங்கி குலுக்கல் {time}. அதற்கு முன்பே நீங்கள் குலுக்கலாம்."
 }

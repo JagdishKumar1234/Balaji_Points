@@ -1,30 +1,17 @@
-/// Which offers each role sees. An offer with a branch belongs to that branch;
-/// an offer with no branch (made by the super admin) is for every branch.
+/// Which offers are shown. Every branch shows the same offers: an offer has
+/// no branch, and only the super admin adds or changes them (enforced in
+/// firestore.rules). A record left with a branch from an older app version
+/// is never shown, so no branch can show something the others do not.
 class OfferVisibility {
   OfferVisibility._();
 
-  static String _branchOf(Map<String, dynamic>? data) =>
-      (data?['branchId'] as String? ?? '').trim();
-
-  /// Members see their own branch's offers and the all-branch ones.
-  static bool memberCanSee(Map<String, dynamic>? data, String? myBranchId) {
-    if (data == null) return false;
-    final branch = _branchOf(data);
-    return branch.isEmpty || (myBranchId != null && branch == myBranchId);
-  }
-
-  /// A branch admin manages only their own branch's offers, never another
-  /// branch's and never the super admin's all-branch ones.
-  static bool adminCanSee(Map<String, dynamic>? data, String? adminBranchId) {
-    if (data == null || adminBranchId == null || adminBranchId.isEmpty) {
-      return false;
-    }
-    return _branchOf(data) == adminBranchId;
-  }
+  /// Whether [data] is a shared offer (one with no branch).
+  static bool isShared(Map<String, dynamic>? data) =>
+      data != null && (data['branchId'] as String? ?? '').trim().isEmpty;
 
   /// The order offers are shown in, the same for admins and members: by the
-  /// admin's chosen `sortOrder` (lowest first); offers without one follow,
-  /// newest first.
+  /// super admin's chosen `sortOrder` (lowest first); offers without one
+  /// follow, newest first.
   static int compare(Map<String, dynamic> a, Map<String, dynamic> b) {
     final ao = a['sortOrder'] as num?;
     final bo = b['sortOrder'] as num?;

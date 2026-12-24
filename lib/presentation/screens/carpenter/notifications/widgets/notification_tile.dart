@@ -5,9 +5,13 @@ import 'package:balaji_points/core/design/app_radius.dart';
 import 'package:balaji_points/core/design/app_typography.dart';
 import 'package:balaji_points/core/notifications/notification_category.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
+import 'package:balaji_points/presentation/widgets/shared/full_screen_image_viewer.dart';
+import 'package:balaji_points/presentation/widgets/shared/notification_logo_badge.dart';
 
-/// One notification card: category icon and tag, title, message, time, and
-/// a short "Open …" link when a tap leads somewhere.
+/// One notification card: the app logo with the category icon on its
+/// corner, the category tag, title, message, time, an announcement's photo
+/// (a tap opens it full screen), and a short "Open …" link when a tap leads
+/// somewhere.
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
     super.key,
@@ -17,7 +21,11 @@ class NotificationTile extends StatelessWidget {
     required this.body,
     required this.time,
     required this.onTap,
+    this.imageUrl,
   });
+
+  /// An announcement's photo, if it has one.
+  final String? imageUrl;
 
   final NotificationCategory category;
   final String? type;
@@ -51,6 +59,9 @@ class NotificationTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final (soft, ink) = _tone(context);
     final action = category.action(l10n);
+    final photo = (imageUrl ?? '').trim().startsWith('http')
+        ? imageUrl!.trim()
+        : null;
     // Admin messages stand out with a gold edge, except plain "Normal" ones.
     final isAnnouncement =
         (type == 'announcement' || type == 'greeting') &&
@@ -76,14 +87,10 @@ class NotificationTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: soft,
-                    borderRadius: AppRadius.md12,
-                  ),
-                  child: Icon(category.icon, color: ink, size: 24),
+                NotificationLogoBadge(
+                  icon: category.icon,
+                  soft: soft,
+                  ink: ink,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -143,6 +150,38 @@ class NotificationTile extends StatelessWidget {
                             fontSize: 13,
                             height: 1.35,
                             color: context.themeTextSecondary,
+                          ),
+                        ),
+                      ],
+                      if (photo != null) ...[
+                        const SizedBox(height: 10),
+                        GestureDetector(
+                          key: const ValueKey('notification-photo'),
+                          onTap: () => showFullScreenImage(context, photo),
+                          child: ClipRRect(
+                            borderRadius: AppRadius.md12,
+                            child: Image.network(
+                              photo,
+                              height: 150,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              cacheWidth:
+                                  (MediaQuery.sizeOf(context).width *
+                                          MediaQuery.devicePixelRatioOf(
+                                            context,
+                                          ))
+                                      .round(),
+                              errorBuilder: (_, _, _) => Container(
+                                height: 150,
+                                color: context.themePrimarySoft,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.image_outlined,
+                                  size: 36,
+                                  color: context.themeTextMuted,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],

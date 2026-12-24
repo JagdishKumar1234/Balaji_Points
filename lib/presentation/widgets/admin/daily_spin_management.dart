@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'spin_rules.dart';
 import 'todays_eligible_carpenters.dart';
 
 /// Admin Daily Spin: pick a group, spin the prize wheel, see today's
@@ -46,6 +47,42 @@ class _DailySpinManagementState extends State<DailySpinManagement>
   double _to = 0;
   late Future<bool> _canSpin = _canSpinToday();
 
+  /// This branch's spin rules (its admin edits them below the wheel).
+  late Future<DailySpinSettings> _rules = _loadRules();
+  bool _savingRules = false;
+
+  Future<DailySpinSettings> _loadRules() =>
+      _spin.settings(branchId: CurrentBranchService.adminBranchId);
+
+  Future<void> _editRules(DailySpinSettings current) async {
+    final l10n = AppLocalizations.of(context)!;
+    final branchId = CurrentBranchService.adminBranchId?.trim() ?? '';
+    if (branchId.isEmpty) {
+      _snack(l10n.spinSelectBranchSettings);
+      return;
+    }
+    final updated = await showDialog<DailySpinSettings>(
+      context: context,
+      builder: (_) => SpinSettingsDialog(initial: current),
+    );
+    if (updated == null || !mounted) return;
+    setState(() => _savingRules = true);
+    try {
+      await _spin.saveSettings(branchId: branchId, settings: updated);
+      _snack(l10n.spinSettingsSaved);
+    } catch (e) {
+      if (mounted) _snack(_errorText(e), color: AppColors.error);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _savingRules = false;
+          _rules = _loadRules();
+          _canSpin = _canSpinToday();
+        });
+      }
+    }
+  }
+
   static String get _today => DailyWinnerScope.indiaDayKey();
 
   double get _angle =>
@@ -73,31 +110,6 @@ class _DailySpinManagementState extends State<DailySpinManagement>
     _to = _from + 8 * math.pi;
     _wheel.reset();
     await _wheel.forward().orCancel.catchError((_) {});
-  }
-
-  Future<void> _openSettings() async {
-    final l10n = AppLocalizations.of(context)!;
-    final branchId = CurrentBranchService.adminBranchId?.trim() ?? '';
-    if (branchId.isEmpty) {
-      _snack(l10n.spinSelectBranchSettings);
-      return;
-    }
-    try {
-      final current = await _spin.settings(branchId: branchId);
-      if (!mounted) return;
-      final updated = await showDialog<DailySpinSettings>(
-        context: context,
-        builder: (_) => _SpinSettingsDialog(initial: current),
-      );
-      if (updated == null) return;
-      await _spin.saveSettings(branchId: branchId, settings: updated);
-      if (mounted) {
-        setState(() => _canSpin = _canSpinToday());
-        _snack(l10n.spinSettingsSaved);
-      }
-    } catch (e) {
-      if (mounted) _snack(_errorText(e), color: AppColors.error);
-    }
   }
 
   /// The message for a failed spin or settings call. When the server refused
@@ -198,15 +210,6 @@ class _DailySpinManagementState extends State<DailySpinManagement>
             enabled: !_isSpinning,
             onChanged: _selectGroup,
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const ValueKey('admin-spin-settings'),
-              onPressed: _isSpinning ? null : _openSettings,
-              icon: const Icon(Icons.settings_rounded, size: 18),
-              label: Text(AppLocalizations.of(context)!.spinSettingsAction),
-            ),
-          ),
           const SizedBox(height: 14),
           _wheelCard(),
           // Hidden while the wheel turns, so the result is not spoiled.
@@ -222,6 +225,12 @@ class _DailySpinManagementState extends State<DailySpinManagement>
           ),
           const SizedBox(height: 14),
           _MonthWinners(group: _group),
+          const SizedBox(height: 14),
+          BranchSpinRulesCard(
+            rules: _rules,
+            busy: _savingRules,
+            onEdit: _editRules,
+          ),
         ],
       ),
     );
@@ -339,6 +348,8 @@ class _DailySpinManagementState extends State<DailySpinManagement>
                         ? l10n.loading
                         : (_isSpinning ? l10n.spinning : l10n.spinNow),
                   ),
+                  if (canSpin && !_isSpinning)
+                    _EarlySpinHint(rules: _rules, group: _group),
                 ],
               );
             },
@@ -392,214 +403,37 @@ class _DailySpinManagementState extends State<DailySpinManagement>
   }
 }
 
-class _SpinSettingsDialog extends StatefulWidget {
-  const _SpinSettingsDialog({required this.initial});
+/// Under SPIN NOW for an automatic group: "Automatic draw at 9:30 PM IST.
+/// You can spin earlier."
+class _EarlySpinHint extends StatelessWidget {
+  const _EarlySpinHint({required this.rules, required this.group});
 
-  final DailySpinSettings initial;
-
-  @override
-  State<_SpinSettingsDialog> createState() => _SpinSettingsDialogState();
-}
-
-class _SpinSettingsDialogState extends State<_SpinSettingsDialog> {
-  late final TextEditingController _tradeMinimum;
-  late final TextEditingController _professionalMinimum;
-  late TimeOfDay _spinTime;
-  late bool _tradeEnabled;
-  late bool _professionalEnabled;
-  late String _tradeMode;
-  late String _professionalMode;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    final time = widget.initial.spinTime.split(':');
-    _spinTime = TimeOfDay(hour: int.parse(time[0]), minute: int.parse(time[1]));
-    _tradeEnabled = widget.initial.trade.enabled;
-    _professionalEnabled = widget.initial.professional.enabled;
-    _tradeMode = widget.initial.trade.mode;
-    _professionalMode = widget.initial.professional.mode;
-    _tradeMinimum = TextEditingController(
-      text: '${widget.initial.trade.minEligible}',
-    );
-    _professionalMinimum = TextEditingController(
-      text: '${widget.initial.professional.minEligible}',
-    );
-  }
-
-  @override
-  void dispose() {
-    _tradeMinimum.dispose();
-    _professionalMinimum.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _spinTime,
-    );
-    if (picked == null) return;
-    var minute = ((picked.minute / 5).round() * 5);
-    var hour = picked.hour;
-    if (minute == 60) {
-      minute = 0;
-      hour = (hour + 1) % 24;
-    }
-    setState(() {
-      _spinTime = TimeOfDay(hour: hour, minute: minute);
-      _error = null;
-    });
-  }
-
-  int? _minimum(TextEditingController controller) =>
-      int.tryParse(controller.text.trim());
-
-  void _save() {
-    final l10n = AppLocalizations.of(context)!;
-    final tradeMinimum = _minimum(_tradeMinimum);
-    final professionalMinimum = _minimum(_professionalMinimum);
-    if (tradeMinimum == null ||
-        professionalMinimum == null ||
-        tradeMinimum < 1 ||
-        professionalMinimum < 1 ||
-        tradeMinimum > 1000 ||
-        professionalMinimum > 1000) {
-      setState(() => _error = l10n.spinMinimumError);
-      return;
-    }
-    final hh = _spinTime.hour.toString().padLeft(2, '0');
-    final mm = _spinTime.minute.toString().padLeft(2, '0');
-    Navigator.pop(
-      context,
-      DailySpinSettings(
-        spinTime: '$hh:$mm',
-        trade: SpinCategorySettings(
-          enabled: _tradeEnabled,
-          mode: _tradeMode,
-          minEligible: tradeMinimum,
-        ),
-        professional: SpinCategorySettings(
-          enabled: _professionalEnabled,
-          mode: _professionalMode,
-          minEligible: professionalMinimum,
-        ),
-      ),
-    );
-  }
-
-  Widget _categorySettings({
-    required String title,
-    required bool enabled,
-    required ValueChanged<bool> onEnabledChanged,
-    required String mode,
-    required ValueChanged<String?> onModeChanged,
-    required TextEditingController minimum,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(title),
-          value: enabled,
-          onChanged: onEnabledChanged,
-        ),
-        DropdownButtonFormField<String>(
-          initialValue: mode,
-          decoration: InputDecoration(labelText: l10n.spinDrawMode),
-          items: [
-            DropdownMenuItem(
-              value: 'automatic',
-              child: Text(l10n.spinModeAutomatic),
-            ),
-            DropdownMenuItem(value: 'manual', child: Text(l10n.spinModeManual)),
-          ],
-          onChanged: onModeChanged,
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: minimum,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: l10n.spinMinimumEligibleUsers,
-            hintText: l10n.spinMinimumEligibleHint,
-            border: OutlineInputBorder(),
-          ),
-        ),
-      ],
-    );
-  }
+  final Future<DailySpinSettings> rules;
+  final LeaderboardGroup group;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final timeText =
-        '${_spinTime.hourOfPeriod == 0 ? 12 : _spinTime.hourOfPeriod}:'
-        '${_spinTime.minute.toString().padLeft(2, '0')} '
-        '${_spinTime.period == DayPeriod.am ? 'AM' : 'PM'} IST';
-    return AlertDialog(
-      title: Text(l10n.spinSettingsTitle),
-      content: SizedBox(
-        width: 460,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _pickTime,
-                icon: const Icon(Icons.schedule_rounded),
-                label: Text(l10n.spinAutomaticDrawTime(timeText)),
-              ),
-              const SizedBox(height: 16),
-              _categorySettings(
-                title: LeaderboardGroup.trade.shortLabel(context),
-                enabled: _tradeEnabled,
-                onEnabledChanged: (value) =>
-                    setState(() => _tradeEnabled = value),
-                mode: _tradeMode,
-                onModeChanged: (value) {
-                  if (value != null) setState(() => _tradeMode = value);
-                },
-                minimum: _tradeMinimum,
-              ),
-              const Divider(height: 28),
-              _categorySettings(
-                title: LeaderboardGroup.professional.shortLabel(context),
-                enabled: _professionalEnabled,
-                onEnabledChanged: (value) =>
-                    setState(() => _professionalEnabled = value),
-                mode: _professionalMode,
-                onModeChanged: (value) {
-                  if (value != null) {
-                    setState(() => _professionalMode = value);
-                  }
-                },
-                minimum: _professionalMinimum,
-              ),
-              const SizedBox(height: 12),
-              Text(l10n.spinRewardNotConfigured),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-            ],
+    return FutureBuilder<DailySpinSettings>(
+      future: rules,
+      builder: (context, snap) {
+        final s = snap.data;
+        if (s == null) return const SizedBox.shrink();
+        final c = group == LeaderboardGroup.trade ? s.trade : s.professional;
+        if (c.isManual) return const SizedBox.shrink();
+        return Padding(
+          key: const ValueKey('admin-spin-early-hint'),
+          padding: const EdgeInsets.only(top: 10),
+          child: Text(
+            AppLocalizations.of(
+              context,
+            )!.spinEarlyHint(spinTimeLabel(s.spinTime)),
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall().copyWith(
+              color: AppColors.white.withValues(alpha: 0.85),
+            ),
           ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _save, child: Text(l10n.save)),
-      ],
+        );
+      },
     );
   }
 }

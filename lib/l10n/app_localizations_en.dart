@@ -4348,6 +4348,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String catalogCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogViewCards => 'Card view';
+
+  @override
+  String get catalogViewList => 'List view';
+
+  @override
   String catalogPages(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5796,4 +5813,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get superAdminStatisticsShort => 'Stats';
+
+  @override
+  String get offersSharedReadOnly => 'These offers are the same in every branch. Only the super admin can add or change them.';
+
+  @override
+  String get spinRules => 'Spin rules';
+
+  @override
+  String get spinCategoryOff => 'Off';
+
+  @override
+  String spinRuleLine(String mode, String minimum) {
+    return '$mode · minimum $minimum';
+  }
+
+  @override
+  String get spinRulesBranchNote => 'Rules for your branch only. Every branch starts with a minimum of 3.';
+
+  @override
+  String spinEarlyHint(String time) {
+    return 'Automatic draw at $time. You can spin earlier.';
+  }
 }

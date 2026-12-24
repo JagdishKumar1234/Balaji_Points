@@ -5,6 +5,7 @@ import 'package:balaji_points/core/models/greeting_model.dart';
 import 'package:flutter/material.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
 import 'package:balaji_points/presentation/widgets/shared/app_text.dart';
+import 'package:balaji_points/presentation/widgets/shared/full_screen_image_viewer.dart';
 
 class HomeGreetingBanner extends StatefulWidget {
   final GreetingItem greeting;
@@ -134,50 +135,61 @@ class _HomeGreetingBannerState extends State<HomeGreetingBanner>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Hero image with overlay
+        // Hero image with overlay. A tap opens the whole photo full screen
+        // (the banner crops it), with pinch zoom.
         Stack(
           children: [
-            Container(
-              width: double.infinity,
-              height: 180,
-              color: AppColors.textMuted.withValues(alpha: 0.1),
-              child: Image.network(
-                widget.greeting.imageUrl!,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Center(
-                    child: CircularProgressIndicator(
-                      value: loadingProgress.expectedTotalBytes != null
-                          ? loadingProgress.cumulativeBytesLoaded /
-                                (loadingProgress.expectedTotalBytes ?? 1)
-                          : null,
-                      color: context.themePrimary,
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: context.themePrimary.withValues(alpha: 0.08),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.image_not_supported_outlined,
-                            color: context.themeTextSecondary,
-                            size: 40,
-                          ),
-                          const SizedBox(height: 8),
-                          AppText.labelSmall(
-                            AppLocalizations.of(context)!.failedToLoadImage,
-                            color: context.themeTextSecondary,
-                          ),
-                        ],
+            GestureDetector(
+              key: const ValueKey('greeting-photo'),
+              onTap: () =>
+                  showFullScreenImage(context, widget.greeting.imageUrl!),
+              child: Container(
+                width: double.infinity,
+                height: 180,
+                color: AppColors.textMuted.withValues(alpha: 0.1),
+                child: Image.network(
+                  widget.greeting.imageUrl!,
+                  fit: BoxFit.cover,
+                  // Decode at banner size: photos can be several MB.
+                  cacheWidth:
+                      (MediaQuery.sizeOf(context).width *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Center(
+                      child: CircularProgressIndicator(
+                        value: loadingProgress.expectedTotalBytes != null
+                            ? loadingProgress.cumulativeBytesLoaded /
+                                  (loadingProgress.expectedTotalBytes ?? 1)
+                            : null,
+                        color: context.themePrimary,
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: context.themePrimary.withValues(alpha: 0.08),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.image_not_supported_outlined,
+                              color: context.themeTextSecondary,
+                              size: 40,
+                            ),
+                            const SizedBox(height: 8),
+                            AppText.labelSmall(
+                              AppLocalizations.of(context)!.failedToLoadImage,
+                              color: context.themeTextSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             // Close button overlay

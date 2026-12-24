@@ -6,11 +6,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class NotificationVisibility {
   NotificationVisibility._();
 
-  /// Shown only to branch admins.
+  /// Shown only to branch admins: new bills and the evening reminder that
+  /// bills still wait, account requests, the reminder before the draw, and
+  /// the draw's result (winner, or no winner today).
   static const adminTypes = {
     'newPendingBill',
+    'billApprovalReminder',
     'newUserRegistered',
     'spinReminder',
+    'spinResultAdmin',
   };
 
   /// Internal records that nobody's inbox shows.

@@ -1,6 +1,26 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+/// A branch admin's announcement (`greetings/{id}`): a message and an
+/// optional photo, shown on the Home of that branch's members.
 class GreetingItem {
+  /// An announcement is shown for this long after the admin posts it.
+  static const validFor = Duration(hours: 24);
+
+  /// Whether the record [data] is still shown at [now]: switched on and
+  /// within [validFor] of posting (`expiresAt`, or `createdAt` + 24 h for
+  /// records saved before expiry was set).
+  static bool isLive(Map<String, dynamic>? data, {DateTime? now}) {
+    if (data == null || data['active'] != true) return false;
+    final at = now ?? DateTime.now();
+    final expires = data['expiresAt'];
+    if (expires is Timestamp) return at.isBefore(expires.toDate());
+    final created = data['createdAt'];
+    if (created is Timestamp) {
+      return at.isBefore(created.toDate().add(validFor));
+    }
+    return false;
+  }
+
   final String id;
   final String message;
   final DateTime createdAt;

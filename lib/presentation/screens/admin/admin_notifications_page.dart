@@ -13,19 +13,27 @@ import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:balaji_points/presentation/widgets/carpenter/home_nav_bar.dart';
+import 'package:balaji_points/presentation/widgets/shared/notification_logo_badge.dart';
 
 /// What an admin alert is about. Decides its icon, filter chip and the
 /// screen a tap opens. Admin-only; member notifications have their own
 /// categories (NotificationCategory) and are not affected.
 enum AdminNotificationCategory {
-  bill('newPendingBill', Icons.receipt_long_rounded, 'pending'),
-  request('newUserRegistered', Icons.how_to_reg_rounded, 'requests'),
-  spin('spinReminder', Icons.casino_rounded, 'spin');
+  /// New bills, and the evening "bills still waiting" reminder.
+  bill(
+    {'newPendingBill', 'billApprovalReminder'},
+    Icons.receipt_long_rounded,
+    'pending',
+  ),
+  request({'newUserRegistered'}, Icons.how_to_reg_rounded, 'requests'),
 
-  const AdminNotificationCategory(this.type, this.icon, this.section);
+  /// The reminder before the draw, the winner, and "no winner today".
+  spin({'spinReminder', 'spinResultAdmin'}, Icons.casino_rounded, 'spin');
 
-  /// `notification_logs.type` of this kind of alert.
-  final String type;
+  const AdminNotificationCategory(this.types, this.icon, this.section);
+
+  /// `notification_logs.type` values of this kind of alert.
+  final Set<String> types;
   final IconData icon;
 
   /// Admin section a tap opens.
@@ -33,7 +41,7 @@ enum AdminNotificationCategory {
 
   static AdminNotificationCategory? ofType(String? type) {
     for (final c in values) {
-      if (c.type == type) return c;
+      if (c.types.contains(type)) return c;
     }
     return null;
   }
@@ -77,7 +85,7 @@ class AdminNotificationsPage extends StatefulWidget {
 
 class _AdminNotificationsPageState extends State<AdminNotificationsPage> {
   static final List<String> _adminNotificationTypes = [
-    for (final c in AdminNotificationCategory.values) c.type,
+    for (final c in AdminNotificationCategory.values) ...c.types,
   ];
 
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _notificationsStream;
@@ -486,18 +494,10 @@ class _AdminNotificationsPageState extends State<AdminNotificationsPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: context.themePrimarySoft,
-                        borderRadius: AppRadius.md12,
-                      ),
-                      child: Icon(
-                        icon,
-                        color: context.themePrimaryLight,
-                        size: 24,
-                      ),
+                    NotificationLogoBadge(
+                      icon: icon,
+                      soft: context.themePrimarySoft,
+                      ink: context.themePrimaryLight,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

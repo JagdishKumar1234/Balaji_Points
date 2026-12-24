@@ -1,4 +1,3 @@
-import 'package:balaji_points/services/branch/current_branch_service.dart';
 import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:balaji_points/services/platform/offer_visibility.dart';
 import 'package:balaji_points/presentation/widgets/shared/full_screen_image_viewer.dart';
@@ -17,8 +16,13 @@ import 'package:balaji_points/services/platform/offer_service.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
+/// The offers every branch shows. The super admin adds, edits, deletes and
+/// arranges them ([canEdit]); a branch admin sees the same list read-only.
 class OffersManagement extends StatefulWidget {
-  const OffersManagement({super.key});
+  const OffersManagement({super.key, this.canEdit = false});
+
+  /// True only in the super admin console (firestore.rules agree).
+  final bool canEdit;
 
   @override
   State<OffersManagement> createState() => _OffersManagementState();
@@ -139,13 +143,12 @@ class _OffersManagementState extends State<OffersManagement> {
             return Center(child: AppLoader(color: context.themeContentColor));
           }
 
-          // Only this admin's branch's offers, in the order members see.
+          // The shared offers, in the order members see.
           final offers =
               (snapshot.data?.docs ?? [])
                   .where(
-                    (doc) => OfferVisibility.adminCanSee(
+                    (doc) => OfferVisibility.isShared(
                       doc.data() as Map<String, dynamic>?,
-                      CurrentBranchService.adminBranchId,
                     ),
                   )
                   .toList()
@@ -170,7 +173,9 @@ class _OffersManagementState extends State<OffersManagement> {
                   AppText.label(l10n.noOffersCreated),
                   const SizedBox(height: 8),
                   Text(
-                    l10n.createFirstOffer,
+                    widget.canEdit
+                        ? l10n.createFirstOffer
+                        : l10n.offersSharedReadOnly,
                     style: AppTypography.bodyMedium().copyWith(
                       fontSize: 14,
                       color: context.themeTextSecondary,
@@ -181,12 +186,17 @@ class _OffersManagementState extends State<OffersManagement> {
             );
           }
 
+          // First row: "Arrange order" for the super admin when there is
+          // more than one offer, or the read-only note for a branch admin.
+          final hasHeader = !widget.canEdit || offers.length > 1;
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            // First row: "Arrange order" when there is more than one offer.
-            itemCount: offers.length + (offers.length > 1 ? 1 : 0),
+            itemCount: offers.length + (hasHeader ? 1 : 0),
             itemBuilder: (context, rowIndex) {
-              if (offers.length > 1 && rowIndex == 0) {
+              if (hasHeader && rowIndex == 0 && !widget.canEdit) {
+                return const _SharedOffersNote();
+              }
+              if (hasHeader && rowIndex == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Align(
@@ -212,7 +222,7 @@ class _OffersManagementState extends State<OffersManagement> {
                   ),
                 );
               }
-              final index = offers.length > 1 ? rowIndex - 1 : rowIndex;
+              final index = hasHeader ? rowIndex - 1 : rowIndex;
               final offer = offers[index].data() as Map<String, dynamic>;
               final offerId = offers[index].id;
 
@@ -385,66 +395,70 @@ class _OffersManagementState extends State<OffersManagement> {
                             ],
                           ),
 
-                          const SizedBox(height: 16),
+                          if (widget.canEdit) ...[
+                            const SizedBox(height: 16),
 
-                          // Action Buttons
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () {
-                                    offer['offerId'] = offerId;
-                                    _showEditOfferDialog(offer);
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: context.themePrimary,
-                                    side: BorderSide(
-                                      color: context.themeContentColor,
+                            // Action Buttons
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () {
+                                      offer['offerId'] = offerId;
+                                      _showEditOfferDialog(offer);
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: context.themePrimary,
+                                      side: BorderSide(
+                                        color: context.themeContentColor,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: AppRadius.md12,
+                                      ),
                                     ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
+                                    icon: const Icon(
+                                      Icons.edit_rounded,
+                                      size: 18,
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: AppRadius.md12,
+                                    label: Text(
+                                      l10n.edit,
+                                      style: AppTypography.labelLarge(),
                                     ),
-                                  ),
-                                  icon: const Icon(
-                                    Icons.edit_rounded,
-                                    size: 18,
-                                  ),
-                                  label: Text(
-                                    l10n.edit,
-                                    style: AppTypography.labelLarge(),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () =>
-                                      _deleteOffer(offerId, bannerUrl),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: context.themeError,
-                                    side: BorderSide(color: context.themeError),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () =>
+                                        _deleteOffer(offerId, bannerUrl),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: context.themeError,
+                                      side: BorderSide(
+                                        color: context.themeError,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: AppRadius.md12,
+                                      ),
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: AppRadius.md12,
+                                    icon: const Icon(
+                                      Icons.delete_rounded,
+                                      size: 18,
                                     ),
-                                  ),
-                                  icon: const Icon(
-                                    Icons.delete_rounded,
-                                    size: 18,
-                                  ),
-                                  label: Text(
-                                    l10n.delete,
-                                    style: AppTypography.labelLarge(),
+                                    label: Text(
+                                      l10n.delete,
+                                      style: AppTypography.labelLarge(),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -455,17 +469,19 @@ class _OffersManagementState extends State<OffersManagement> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _navigateToCreateOfferPage,
-        backgroundColor: context.themeSecondary,
-        foregroundColor: context.themeOnSecondary,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.all16),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(
-          l10n.createOffer,
-          style: AppTypography.labelLarge().copyWith(fontSize: 16),
-        ),
-      ),
+      floatingActionButton: !widget.canEdit
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _navigateToCreateOfferPage,
+              backgroundColor: context.themeSecondary,
+              foregroundColor: context.themeOnSecondary,
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.all16),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(
+                l10n.createOffer,
+                style: AppTypography.labelLarge().copyWith(fontSize: 16),
+              ),
+            ),
     );
   }
 }
@@ -1023,6 +1039,38 @@ class _CreateOfferFormState extends State<CreateOfferForm> {
 
 /// Drag offers into the order members see them (top = first), then Save.
 /// Saves `sortOrder` 1, 2, 3... for this branch's offers.
+/// Tells a branch admin that offers are the same in every branch and only
+/// the super admin changes them.
+class _SharedOffersNote extends StatelessWidget {
+  const _SharedOffersNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('offers-shared-note'),
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.themeSurface,
+        borderRadius: AppRadius.md12,
+        border: Border.all(color: context.themeBorder),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline_rounded, color: context.themeContentColor),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.offersSharedReadOnly,
+              style: AppTypography.bodyMedium(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class ArrangeOffersPage extends StatefulWidget {
   const ArrangeOffersPage({super.key, required this.offers, this.service});
 

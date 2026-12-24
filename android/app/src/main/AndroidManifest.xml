@@ -314,10 +314,12 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- Firebase Cloud Messaging -->
+        <!-- Firebase Cloud Messaging. The small icon must be a white
+             silhouette on transparent (the house + B of the logo); Android
+             turns a full-colour icon into a plain white blob. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher" />
+            android:resource="@drawable/ic_stat_notification" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"

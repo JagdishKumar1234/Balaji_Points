@@ -2556,6 +2556,16 @@
       }
     }
   },
+  "catalogCategoryCount": "{count, plural, =1{1 category} other{{count} categories}}",
+  "@catalogCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogViewCards": "Card view",
+  "catalogViewList": "List view",
   "catalogPages": "{count, plural, =1{1 page} other{{count} pages}}",
   "@catalogPages": {
     "placeholders": {
@@ -3434,5 +3444,28 @@
   "superAdminSummaryAndroidUsers": "Android users",
   "superAdminSummaryTotal": "Total",
   "superAdminStatistics": "Statistics",
-  "superAdminStatisticsShort": "Stats"
+  "superAdminStatisticsShort": "Stats",
+  "offersSharedReadOnly": "These offers are the same in every branch. Only the super admin can add or change them.",
+  "spinRules": "Spin rules",
+  "spinCategoryOff": "Off",
+  "spinRuleLine": "{mode} · minimum {minimum}",
+  "@spinRuleLine": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "spinRulesBranchNote": "Rules for your branch only. Every branch starts with a minimum of 3.",
+  "spinEarlyHint": "Automatic draw at {time}. You can spin earlier.",
+  "@spinEarlyHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

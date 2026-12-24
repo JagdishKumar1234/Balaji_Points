@@ -117,9 +117,8 @@ class MemberRoleFilter {
     ],
   ];
 
-  LeaderboardGroup? get groupValue => id.startsWith('group:')
-      ? LeaderboardGroup.fromId(id.substring(6))
-      : null;
+  LeaderboardGroup? get groupValue =>
+      id.startsWith('group:') ? LeaderboardGroup.fromId(id.substring(6)) : null;
 
   String? get roleValue => id.startsWith('role:') ? id.substring(5) : null;
 

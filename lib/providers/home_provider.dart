@@ -274,9 +274,7 @@ class HomeNotifier extends Notifier<HomeState> {
     final query = _firestore
         .collection('offers')
         .where('isActive', isEqualTo: true)
-        .limit(50); // filtered to this branch below
-    // Offers are per branch, so the branch must be known before showing any.
-    _myBranchId ??= await CurrentBranchService().resolveBranchId();
+        .limit(50);
     if (state.offers.isEmpty) {
       try {
         final cached = await query.get(const GetOptions(source: Source.cache));
@@ -293,16 +291,14 @@ class HomeNotifier extends Notifier<HomeState> {
     }
   }
 
-  String? _myBranchId;
-
   void _applyOffers(QuerySnapshot<Map<String, dynamic>> snap) {
-    // The order the branch admin arranged (same rule as the admin list).
+    // The order the super admin arranged (same rule as the admin list).
     final sorted = snap.docs.toList()
       ..sort((a, b) => OfferVisibility.compare(a.data(), b.data()));
 
-    // This member's branch's offers, plus the super admin's all-branch ones.
+    // The same offers in every branch.
     final offers = sorted
-        .where((doc) => OfferVisibility.memberCanSee(doc.data(), _myBranchId))
+        .where((doc) => OfferVisibility.isShared(doc.data()))
         // Offers past their "valid until" day are no longer shown.
         .where((doc) {
           final until = doc.data()['validUntil'];
@@ -339,11 +335,13 @@ class HomeNotifier extends Notifier<HomeState> {
           .orderBy('createdAt', descending: true)
           .limit(10)
           .get();
-      // Newest greeting for this carpenter's branch (or an all-branch one).
+      // Newest announcement for this member's branch (or an all-branch
+      // one), only within 24 hours of the admin posting it.
       final branchId = await CurrentBranchService().resolveBranchId();
       final match = snap.docs.where((doc) {
         final b = doc.data()['branchId'];
-        return b == null || b == '' || b == branchId;
+        return (b == null || b == '' || b == branchId) &&
+            GreetingItem.isLive(doc.data());
       });
 
       if (match.isEmpty) {

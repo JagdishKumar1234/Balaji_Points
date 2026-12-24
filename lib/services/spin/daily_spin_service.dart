@@ -62,7 +62,7 @@ class SpinCategorySettings {
     return SpinCategorySettings(
       enabled: map['enabled'] is bool ? map['enabled'] as bool : defaultEnabled,
       mode: map['mode'] == 'manual' ? 'manual' : defaultMode,
-      minEligible: minimum is int && minimum > 0 ? minimum : 5,
+      minEligible: minimum is int && minimum > 0 ? minimum : 3,
     );
   }
 
@@ -125,6 +125,9 @@ class DailySpinService {
   FirebaseFunctions get _callableFunctions =>
       _functions ?? FirebaseFunctions.instanceFor(region: 'us-central1');
 
+  /// A branch's spin rules: draw time, and each group's on/off,
+  /// automatic/manual and minimum. Its admin sets them; until then every
+  /// branch has the same defaults (minimum 3).
   Future<DailySpinSettings> settings({required String? branchId}) async {
     final branch = branchId?.trim() ?? '';
     if (branch.isEmpty) return DailySpinSettings.fromMap(null);
@@ -132,6 +135,7 @@ class DailySpinService {
     return DailySpinSettings.fromMap(doc.data());
   }
 
+  /// Saves [branchId]'s rules (its own admin only; checked by the server).
   Future<void> saveSettings({
     required String branchId,
     required DailySpinSettings settings,
@@ -140,6 +144,19 @@ class DailySpinService {
       'branchId': branchId,
       'settings': settings.toMap(),
     });
+  }
+
+  /// Whether the India clock is still before [spinTime] (`HH:mm`): an
+  /// automatic group may be drawn by hand until then.
+  static bool isBeforeDrawTime(String spinTime, {DateTime? now}) {
+    final india = (now ?? DateTime.now()).toUtc().add(
+      const Duration(hours: 5, minutes: 30),
+    );
+    final parts = spinTime.split(':');
+    final draw =
+        (int.tryParse(parts.first) ?? 0) * 60 +
+        (parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0);
+    return india.hour * 60 + india.minute < draw;
   }
 
   /// Approved members of [group] in [branchId] with ≥1 bill approved on
@@ -226,11 +243,13 @@ class DailySpinService {
     return DailyWinnerScope.belongsTo(data, branch, group: group) ? data : null;
   }
 
-  /// One draw per branch, per group, per calendar day.
+  /// One draw per branch, per group, per calendar day. A manual group can
+  /// be drawn any time; an automatic one by hand only before its draw time.
   Future<bool> canSpin({
     required String? branchId,
     required LeaderboardGroup group,
     required String date,
+    DateTime? now,
   }) async {
     final branch = branchId?.trim() ?? '';
     if (branch.isEmpty || _isSunday(date)) return false;
@@ -238,7 +257,11 @@ class DailySpinService {
     final category = group == LeaderboardGroup.trade
         ? dailySettings.trade
         : dailySettings.professional;
-    if (!category.enabled || !category.isManual) return false;
+    if (!category.enabled) return false;
+    if (!category.isManual &&
+        !isBeforeDrawTime(dailySettings.spinTime, now: now)) {
+      return false;
+    }
     if (await winnerOn(branchId: branch, group: group, date: date) != null) {
       return false;
     }

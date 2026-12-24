@@ -4337,6 +4337,23 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String catalogCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count श्रेणियाँ',
+      one: '1 श्रेणी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogViewCards => 'कार्ड व्यू';
+
+  @override
+  String get catalogViewList => 'लिस्ट व्यू';
+
+  @override
   String catalogPages(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5785,4 +5802,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get superAdminStatisticsShort => 'आंकड़े';
+
+  @override
+  String get offersSharedReadOnly => 'ये ऑफर्स हर शाखा में एक जैसे हैं। केवल सुपर एडमिन इन्हें जोड़ या बदल सकते हैं।';
+
+  @override
+  String get spinRules => 'स्पिन नियम';
+
+  @override
+  String get spinCategoryOff => 'बंद';
+
+  @override
+  String spinRuleLine(String mode, String minimum) {
+    return '$mode · न्यूनतम $minimum';
+  }
+
+  @override
+  String get spinRulesBranchNote => 'ये नियम केवल आपकी शाखा के लिए हैं। हर शाखा न्यूनतम 3 से शुरू होती है।';
+
+  @override
+  String spinEarlyHint(String time) {
+    return 'ऑटोमैटिक ड्रॉ $time पर। आप पहले भी स्पिन कर सकते हैं।';
+  }
 }

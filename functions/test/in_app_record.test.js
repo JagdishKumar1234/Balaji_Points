@@ -24,3 +24,14 @@ test("a notification with no member is a broadcast", () => {
   assert.strictEqual(r.branchId, null);
   assert.strictEqual(r.title, "Balaji Points");
 });
+
+const {pushImageFor} = require("../in_app_record");
+
+test("an announcement's https photo goes in the push", () => {
+  assert.strictEqual(
+      pushImageFor({data: {imageUrl: " https://x.test/a.jpg "}}),
+      "https://x.test/a.jpg");
+  assert.strictEqual(pushImageFor({data: {imageUrl: "http://x.test/a"}}), null);
+  assert.strictEqual(pushImageFor({data: {}}), null);
+  assert.strictEqual(pushImageFor({}), null);
+});

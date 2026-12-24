@@ -8071,6 +8071,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 catalog} other{{count} catalogs}}'**
   String catalogCount(int count);
 
+  /// No description provided for @catalogCategoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 category} other{{count} categories}}'**
+  String catalogCategoryCount(int count);
+
+  /// No description provided for @catalogViewCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Card view'**
+  String get catalogViewCards;
+
+  /// No description provided for @catalogViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get catalogViewList;
+
   /// No description provided for @catalogPages.
   ///
   /// In en, this message translates to:
@@ -10680,6 +10698,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stats'**
   String get superAdminStatisticsShort;
+
+  /// No description provided for @offersSharedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'These offers are the same in every branch. Only the super admin can add or change them.'**
+  String get offersSharedReadOnly;
+
+  /// No description provided for @spinRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin rules'**
+  String get spinRules;
+
+  /// No description provided for @spinCategoryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get spinCategoryOff;
+
+  /// No description provided for @spinRuleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} · minimum {minimum}'**
+  String spinRuleLine(String mode, String minimum);
+
+  /// No description provided for @spinRulesBranchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules for your branch only. Every branch starts with a minimum of 3.'**
+  String get spinRulesBranchNote;
+
+  /// No description provided for @spinEarlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic draw at {time}. You can spin earlier.'**
+  String spinEarlyHint(String time);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

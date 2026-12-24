@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:balaji_points/core/design/app_colors.dart';
 import 'package:balaji_points/core/design/app_radius.dart';
+import 'package:balaji_points/core/design/app_typography.dart';
 import 'package:balaji_points/core/logger.dart';
 import 'package:balaji_points/core/models/catalog.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
@@ -164,6 +165,101 @@ Future<void> downloadCatalog(BuildContext context, Catalog catalog) async {
       SnackBar(
         content: Text(l10n.catalogOpenError),
         backgroundColor: errorColor,
+      ),
+    );
+  }
+}
+
+/// Side padding of the category and catalog grids.
+const double kCatalogGridPad = 16;
+
+/// The grid both catalog screens use: tiles at least 160 wide, 2 to 6 a
+/// row, a 3:4 cover and room for two text lines at the phone's font size,
+/// so large system fonts never overflow a tile.
+SliverGridDelegate catalogGridDelegate(BuildContext context, double maxWidth) {
+  const gap = 12.0;
+  final cols = ((maxWidth - kCatalogGridPad * 2 + gap) / (160 + gap))
+      .floor()
+      .clamp(2, 6);
+  final tileW = (maxWidth - kCatalogGridPad * 2 - gap * (cols - 1)) / cols;
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: cols,
+    crossAxisSpacing: gap,
+    mainAxisSpacing: 16,
+    mainAxisExtent:
+        tileW * 4 / 3 +
+        CatalogGridTile.textHeight(MediaQuery.textScalerOf(context)),
+  );
+}
+
+/// A catalog cover with its title and "86 pages · 11 MB" under it. The
+/// whole tile is the tap target.
+class CatalogGridTile extends StatelessWidget {
+  const CatalogGridTile({
+    super.key,
+    required this.coverUrl,
+    required this.title,
+    required this.meta,
+    required this.onTap,
+  });
+
+  final String coverUrl;
+  final String title;
+  final String meta;
+  final VoidCallback onTap;
+
+  /// Height under the cover: padding, two title lines and the meta line,
+  /// scaled with the phone's font size.
+  static double textHeight(TextScaler scaler) => 14 + scaler.scale(58);
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: AppRadius.forCard,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.md12,
+                border: Border.all(color: context.themeBorder),
+              ),
+              child: CatalogCover(
+                url: coverUrl,
+                decodeWidth: kCatalogGridDecodeWidth,
+              ),
+            ),
+          ),
+          // Natural height; the cover above flexes, so nothing overflows.
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelMedium(
+                    color: context.themeTextPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption(
+                    color: context.themeTextSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -280,9 +280,9 @@ GoRouter _buildRouter() {
         routes: [
           GoRoute(
             path: ':categoryId',
-            // Old links: the same screen with that category's chip selected.
-            builder: (context, state) => CatalogsPage(
-              initialCategoryId: state.pathParameters['categoryId'],
+            // One category's catalogs (tapped from its card).
+            builder: (context, state) => CatalogCategoryPage(
+              categoryId: state.pathParameters['categoryId']!,
             ),
             routes: [
               GoRoute(

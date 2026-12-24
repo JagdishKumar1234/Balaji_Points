@@ -2,6 +2,7 @@ import 'package:balaji_points/services/platform/enquiry_service.dart';
 import 'package:balaji_points/presentation/widgets/admin/enquiries_management.dart';
 import 'package:flutter/material.dart';
 import 'package:balaji_points/presentation/widgets/admin/catalogs_management.dart';
+import 'package:balaji_points/presentation/widgets/admin/offers_management.dart';
 import 'package:flutter/services.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,8 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
     return async.asData?.value.where((e) => e.isOpen).length;
   }
 
-  /// Catalogs and Guest enquiries, in a sheet (phones only).
+  /// Catalogs, Guest enquiries, Festival calendar and Offers, in a sheet
+  /// (phones only).
   Future<void> _openMore() async {
     final l10n = AppLocalizations.of(context)!;
     final picked = await showModalBottomSheet<int>(
@@ -75,6 +77,7 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
                 count: open,
               ),
               item(6, Icons.celebration_outlined, 'Festival calendar'),
+              item(7, Icons.local_offer_rounded, l10n.offers),
               const SizedBox(height: 8),
             ],
           ),
@@ -279,6 +282,11 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
               icon: Icons.celebration_outlined,
               selectedIcon: Icons.celebration_rounded,
             ),
+            RoleNavigationItem(
+              label: AppLocalizations.of(context)!.offers,
+              icon: Icons.local_offer_outlined,
+              selectedIcon: Icons.local_offer_rounded,
+            ),
           ],
           selectedIndex: _tab,
           onSelected: (index) => setState(() => _tab = index),
@@ -301,7 +309,10 @@ class _SuperAdminPageState extends ConsumerState<SuperAdminPage>
               // Guest enquiries only (no branch). Members' enquiries go to
               // their own branch admin, not here.
               5 => const EnquiriesManagement(),
-              _ => const SuperAdminFestivalsTab(),
+              6 => const SuperAdminFestivalsTab(),
+              // The same offers for every branch; only the super admin
+              // changes them.
+              _ => const OffersManagement(canEdit: true),
             },
           ),
         ),

@@ -91,13 +91,15 @@ void main() {
     expect(list, isEmpty);
   });
 
-  test('only admin-manual categories expose a draw action', () async {
+  test('after the draw time only admin-manual groups can be drawn', () async {
     final spin = DailySpinService(firestore: db);
+    final afterDraw = DateTime.utc(2026, 11, 13, 16, 30); // 22:00 India
     expect(
       await spin.canSpin(
         branchId: 'b1',
         group: LeaderboardGroup.trade,
         date: _today,
+        now: afterDraw,
       ),
       isFalse,
       reason: 'trade draws are automatic by default',
@@ -111,7 +113,63 @@ void main() {
       isTrue,
       reason: 'admin can run the category to record a minimum-threshold skip',
     );
-    expect((await spin.settings(branchId: 'b1')).professional.minEligible, 5);
+    expect(
+      (await spin.settings(branchId: 'b1')).professional.minEligible,
+      3,
+      reason: 'every branch starts with minimum 3',
+    );
+  });
+
+  test(
+    'an automatic group can be drawn by hand only before its time',
+    () async {
+      final spin = DailySpinService(firestore: db);
+      // 21:29 and 21:30 in India on _today (a Friday).
+      final before = DateTime.utc(2026, 11, 13, 15, 59);
+      final at = DateTime.utc(2026, 11, 13, 16, 0);
+      expect(DailySpinService.isBeforeDrawTime('21:30', now: before), isTrue);
+      expect(DailySpinService.isBeforeDrawTime('21:30', now: at), isFalse);
+      expect(
+        await spin.canSpin(
+          branchId: 'b1',
+          group: LeaderboardGroup.trade,
+          date: _today,
+          now: before,
+        ),
+        isTrue,
+        reason: 'trade is automatic by default: an early spin is allowed',
+      );
+      expect(
+        await spin.canSpin(
+          branchId: 'b1',
+          group: LeaderboardGroup.trade,
+          date: _today,
+          now: at,
+        ),
+        isFalse,
+        reason: 'from the draw time the server draws it',
+      );
+    },
+  );
+
+  test('each branch has its own rules', () async {
+    await db.doc('spin_settings/b1').set({
+      'spinTime': '20:00',
+      'trade': {'enabled': false, 'mode': 'manual', 'minEligible': 7},
+    });
+    final spin = DailySpinService(firestore: db);
+    expect((await spin.settings(branchId: 'b1')).trade.minEligible, 7);
+    expect((await spin.settings(branchId: 'b2')).trade.minEligible, 3);
+    expect(
+      await spin.canSpin(
+        branchId: 'b1',
+        group: LeaderboardGroup.trade,
+        date: _today,
+      ),
+      isFalse,
+      reason: 'switched off in b1 only',
+    );
+    await db.doc('spin_settings/b1').delete();
   });
 
   test('manual draw can record a skip when nobody is qualified', () async {

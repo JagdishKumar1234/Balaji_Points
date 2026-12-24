@@ -526,30 +526,22 @@ class NotificationService {
   Future<int> sendBroadcastNewOfferNotification({
     required String offerTitle,
     required int points,
-    String? branchId, // null = every branch (super admin offers)
   }) async {
     try {
       AppLogger.info('📢 Broadcasting new offer notification: $offerTitle');
 
-      // Get all users (carpenters only, exclude admins)
-      // Note: Firestore doesn't support isNotEqualTo directly
-      // We'll fetch all users and filter in code, or use a different approach
-      // For better performance with many users, consider using Cloud Functions
-      // Only the offer's branch; every branch for the super admin's offers.
-      final usersQuery = branchId == null
-          ? await _firestore.collection('users').get()
-          : await _firestore
-                .collection('users')
-                .where('branchId', isEqualTo: branchId)
-                .get();
+      // Offers are the same in every branch, so members of all branches.
+      final usersQuery = await _firestore.collection('users').get();
 
-      // Filter to exclude admins and users without FCM tokens
+      // Members only (no role = carpenter); never branch or super admins.
       final validUsers = usersQuery.docs.where((doc) {
         final userData = doc.data();
         final role = userData['role'] as String?;
         final fcmToken = userData['fcmToken'] as String?;
-        // Include carpenters and users without role (assumed to be carpenters)
-        return role != 'admin' && fcmToken != null && fcmToken.isNotEmpty;
+        return role != 'admin' &&
+            role != 'super_admin' &&
+            fcmToken != null &&
+            fcmToken.isNotEmpty;
       }).toList();
 
       int successCount = 0;
@@ -618,7 +610,6 @@ class NotificationService {
         sentCount: successCount,
         skippedCount: skippedCount,
         isBroadcast: true,
-        branchId: branchId,
       );
 
       return successCount;

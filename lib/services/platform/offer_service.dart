@@ -1,6 +1,6 @@
 import 'package:balaji_points/core/firebase/app_firestore.dart';
 import 'package:balaji_points/core/constants/app_constants.dart';
-import 'package:balaji_points/services/branch/current_branch_service.dart';
+import 'package:balaji_points/services/platform/offer_visibility.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:typed_data';
@@ -97,24 +97,20 @@ class OfferService {
       // Get admin info from session (phone+pin auth)
       final adminPhone = await _sessionService.getPhoneNumber() ?? 'admin';
       final adminUserId = await _sessionService.getUserId() ?? 'admin';
-      // A branch admin's offer belongs to their branch; the super admin's
-      // offers are for every branch.
+      // Every branch shows the same offers, so only the super admin adds
+      // them and an offer never gets a branch (firestore.rules agrees).
       final role = (await _sessionService.getUserRole())?.trim().toLowerCase();
-      final isSuperAdmin = role == AppConstants.roleSuperAdmin;
-      final branchId = isSuperAdmin
-          ? null
-          : await CurrentBranchService().resolveBranchId();
-      if (!isSuperAdmin && (branchId == null || branchId.isEmpty)) {
-        AppLogger.error('Offer not created: admin branch unknown', title);
+      if (role != AppConstants.roleSuperAdmin) {
+        AppLogger.error('Offer not created: super admin only', title);
         return false;
       }
 
-      // New offers go to the end of the branch's arranged order.
+      // New offers go to the end of the arranged order.
       var nextOrder = 1;
       try {
         final existing = await _firestore.collection('offers').get();
         for (final d in existing.docs) {
-          if ((d.data()['branchId'] ?? '') != (branchId ?? '')) continue;
+          if (!OfferVisibility.isShared(d.data())) continue;
           final o = (d.data()['sortOrder'] as num?)?.toInt() ?? 0;
           if (o >= nextOrder) nextOrder = o + 1;
         }
@@ -133,7 +129,6 @@ class OfferService {
             : null,
         'createdBy': adminUserId,
         'createdByPhone': adminPhone,
-        if (branchId != null) 'branchId': branchId,
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -147,7 +142,6 @@ class OfferService {
           await notificationService.sendBroadcastNewOfferNotification(
             offerTitle: title,
             points: points,
-            branchId: branchId,
           );
         } catch (e) {
           // Don't fail offer creation if notification fails

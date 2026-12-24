@@ -149,9 +149,10 @@ void main() {
       NotificationCategory.of({'type': 'dailySpinWon'}),
       NotificationCategory.dailySpin,
     );
+    // A branch admin's announcement is an Announcement, not a festival.
     expect(
       NotificationCategory.of({'type': 'greeting'}),
-      NotificationCategory.festival,
+      NotificationCategory.general,
     );
     expect(
       NotificationCategory.of({'type': 'festivalGreeting'}),

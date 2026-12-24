@@ -1,5 +1,6 @@
 import 'package:balaji_points/core/models/enquiry.dart';
 import 'package:balaji_points/l10n/app_localizations.dart';
+import 'package:balaji_points/presentation/screens/common/catalog/catalogs_page.dart';
 import 'package:balaji_points/presentation/screens/common/contact/contact_us_page.dart';
 import 'package:balaji_points/presentation/screens/guest/careers_page.dart';
 import 'package:balaji_points/presentation/screens/guest/guest_home_page.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A visitor walking through guest mode with real navigation.
 void main() {
@@ -18,6 +20,7 @@ void main() {
   late List<String> visited;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     db = FakeFirebaseFirestore();
     visited = [];
     await db.doc('catalog_categories/doors').set({
@@ -50,7 +53,13 @@ void main() {
             },
           ),
         ),
-        // The reader itself needs the PDF engine; record that it opened.
+        // A category's catalogs, then the reader (which needs the PDF
+        // engine, so it only records that it opened).
+        GoRoute(
+          path: '/catalogs/:c',
+          builder: (_, s) =>
+              CatalogCategoryPage(categoryId: s.pathParameters['c']!),
+        ),
         GoRoute(
           path: '/catalogs/:c/:id',
           builder: (_, s) {
@@ -147,11 +156,15 @@ void main() {
     expect(find.text('Send application'), findsOneWidget);
   });
 
-  testWidgets('catalogs tab -> tap a cover -> the reader opens', (
+  testWidgets('catalogs tab -> category -> tap a cover -> the reader opens', (
     tester,
   ) async {
     await pump(tester);
     await tester.tap(tab('Catalogs'));
+    await settle(tester);
+    // Category names first, no catalogs yet.
+    expect(find.text('Kan-B E3 Pro'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('catalog-category-doors')));
     await settle(tester);
     expect(find.text('Kan-B E3 Pro'), findsOneWidget);
     await tester.tap(find.text('Kan-B E3 Pro'));

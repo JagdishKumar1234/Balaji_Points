@@ -86,9 +86,9 @@ async function createOnce(ref, data) {
 }
 
 /**
- * A daily draw was saved: the winner gets "You won", the rest of the
- * winner's group in the branch gets "Today's winner is ...". Both also
- * appear in the in-app notification list.
+ * A daily draw was saved: the winner gets "You won"; every other member of
+ * the branch, in all 4 roles, gets "Today's winner is ..."; the branch
+ * admins get the winner too. All of them also appear in the in-app lists.
  * @param {object} db - Firestore.
  * @param {object} messaging - Messaging.
  * @param {string} docId - daily_winners document id.
@@ -106,11 +106,12 @@ async function notifySpinResult(db, messaging, docId, rec) {
   const users = await db.collection("users")
       .where("branchId", "==", branchId).get();
   const audience = spin.splitAudience(
-      users.docs.map((d) => ({id: d.id, data: d.data()})), group, winnerId);
+      users.docs.map((d) => ({id: d.id, data: d.data()})), winnerId);
   const data = {category: "dailySpin", screen: "/notifications",
-    date: String(rec.date || "")};
+    date: String(rec.date || ""), group};
 
-  const result = {winner: 0, others: 0, otherMembers: audience.otherIds.length};
+  const result = {winner: 0, others: 0, admins: 0,
+    otherMembers: audience.otherIds.length};
   const dead = new Set();
 
   // The winner: a personal notification.
@@ -132,29 +133,42 @@ async function notifySpinResult(db, messaging, docId, rec) {
     result.duplicate = true;
   }
 
-  // Everyone else in the group: a personal record each, so every app
-  // version (also those from before role filtering) shows it only to them.
-  // spin_notices/{docId} makes sure a retried trigger sends it once.
+  // Everyone else in the branch (all 4 roles): one shared record for the
+  // branch that leaves the winner out, and the branch admins' own record.
+  // spin_notices/{docId} makes sure a retried trigger sends them once.
   if (await createOnce(db.collection("spin_notices").doc(docId), {
     branchId, group, winnerId, recipients: audience.otherIds.length,
+    admins: audience.adminTokens.length,
     createdAt: FieldValue.serverTimestamp(),
   })) {
-    for (const ids of chunk(audience.otherIds, 400)) {
-      const batch = db.batch();
-      for (const uid of ids) {
-        batch.set(db.collection("notification_logs")
-            .doc(`spinResult_${docId}_${uid}`), {
-          userId: uid, type: "spinResult", category: "dailySpin",
-          title: texts.others.title, body: texts.others.body, branchId,
-          data, sentAt: FieldValue.serverTimestamp(),
-        });
-      }
-      await batch.commit();
-    }
+    const othersLog = db.collection("notification_logs")
+        .doc(`spinResult_${docId}`);
+    await othersLog.set({
+      type: "spinResult", category: "dailySpin", isBroadcast: true,
+      title: texts.others.title, body: texts.others.body, branchId,
+      excludeUserIds: [winnerId], data,
+      recipients: audience.otherIds.length,
+      sentAt: FieldValue.serverTimestamp(),
+    });
     const r = await pushAll(messaging, audience.otherTokens, texts.others,
-        {...data, type: "spinResult"});
+        {...data, type: "spinResult", logId: othersLog.id});
     r.dead.forEach((t) => dead.add(t));
     result.others = r.sent;
+
+    const adminLog = db.collection("notification_logs")
+        .doc(`spinResultAdmin_${docId}`);
+    await adminLog.set({
+      // Not a member id: member apps never show it.
+      userId: "branch_admins", type: "spinResultAdmin", isBroadcast: true,
+      title: texts.admins.title, body: texts.admins.body, branchId,
+      data: {...data, section: "spin"}, winnerId,
+      sentAt: FieldValue.serverTimestamp(),
+    });
+    const ra = await pushAll(messaging, audience.adminTokens, texts.admins,
+        {...data, type: "spinResultAdmin", section: "spin",
+          logId: adminLog.id});
+    ra.dead.forEach((t) => dead.add(t));
+    result.admins = ra.sent;
   }
 
   await dropDeadTokens(db, users.docs, dead);
@@ -162,65 +176,139 @@ async function notifySpinResult(db, messaging, docId, rec) {
 }
 
 /**
- * Evening reminder: for each branch, the groups with qualified members but
- * no draw yet; their branch admins get one push (once per branch per day).
+ * The branch's admins (users with role admin) and their push tokens.
+ * @param {Array<object>} userDocs - The branch's user documents.
+ * @return {{docs: Array<object>, tokens: Array<string>}} Admins.
+ */
+function branchAdmins(userDocs) {
+  const docs = userDocs.filter((d) => d.data().role === "admin");
+  const tokens = [...new Set(docs.map((d) => d.data().fcmToken)
+      .filter((t) => typeof t === "string" && t))];
+  return {docs, tokens};
+}
+
+/**
+ * Active branches, or just [ids] (tests).
+ * @param {object} db - Firestore.
+ * @param {?Array<string>} ids - Branch ids to use instead.
+ * @return {Promise<Array<string>>} Branch ids.
+ */
+async function activeBranchIds(db, ids) {
+  if (ids) return ids;
+  return (await db.collection("branches").get()).docs
+      .filter((doc) => doc.data().isActive !== false)
+      .map((doc) => doc.id);
+}
+
+/**
+ * A branch's spin rules, with defaults filled in.
+ * @param {object} db - Firestore.
+ * @param {string} branchId - Branch.
+ * @return {Promise<object>} Normalized settings.
+ */
+async function loadBranchSettings(db, branchId) {
+  const doc = await db.collection("spin_settings").doc(branchId).get();
+  return logic.settingsForBranch(doc.exists ? doc.data() : {});
+}
+
+/**
+ * The reminder before the draw: 30 minutes before each branch's own draw
+ * time, its admins get one push (once per branch per day) with how many
+ * members qualify in each switched-on group not drawn yet, against the
+ * minimum, and how many of today's bills still wait for approval. Nothing
+ * is sent on Sundays (no draws) or when there is nothing to do.
  * @param {object} db - Firestore.
  * @param {object} messaging - Messaging.
- * @param {object} opts - For tests: `now` (Date) and `branchIds` (which
- *   branches to check; default every active branch).
+ * @param {object} opts - For tests: `now` (Date) and `branchIds`.
  * @return {Promise<Array<object>>} One entry per branch reminded.
  */
 async function sendSpinReminders(db, messaging, opts = {}) {
-  const day = spin.istDayKey(opts.now || new Date());
-  let branchIds = opts.branchIds;
-  if (!branchIds) {
-    const branches = await db.collection("branches").get();
-    branchIds = branches.docs
-        .filter((b) => b.data().isActive !== false)
-        .map((b) => b.id);
-  }
+  const now = opts.now || new Date();
+  if (logic.isSundayInIndia(now)) return [];
+  const day = spin.istDayKey(now);
   const out = [];
-  for (const branchId of branchIds) {
-    const [bills, users, winners] = await Promise.all([
+  for (const branchId of await activeBranchIds(db, opts.branchIds)) {
+    const settings = await loadBranchSettings(db, branchId);
+    const remindAt = logic.minutesBefore(settings.spinTime,
+        logic.REMINDER_LEAD_MINUTES);
+    if (!logic.isConfiguredTime(now, remindAt)) continue;
+
+    const [approved, pending, users, winners] = await Promise.all([
       db.collection("bills").where("branchId", "==", branchId)
           .where("status", "==", "approved")
           .where("approvedDate", "==", day).get(),
+      db.collection("bills").where("branchId", "==", branchId)
+          .where("status", "==", "pending").get(),
       db.collection("users").where("branchId", "==", branchId).get(),
       db.collection("daily_winners").where("branchId", "==", branchId)
           .where("date", "==", day).get(),
     ]);
     const usersById = new Map(users.docs.map((d) => [d.id, d.data()]));
+    const counts = spin.qualifiedCounts(
+        approved.docs.map((d) => d.data()), usersById);
     const done = new Set(winners.docs.map((d) => d.data().group));
-    const pending = spin.pendingDraws(bills.docs.map((d) => d.data()),
-        usersById, done);
-    if (pending.length === 0) continue;
+    const groups = ["trade", "professional"]
+        .filter((g) => settings[g].enabled && !done.has(g))
+        .map((g) => ({group: g, qualified: counts[g],
+          minEligible: settings[g].minEligible, mode: settings[g].mode}));
+    const pendingBills = pending.docs.filter((d) =>
+      logic.timestampDayKey(d.data().createdAt) === day).length;
+    const msg = spin.reminderMessage(
+        {spinTime: settings.spinTime, groups, pendingBills});
+    if (!msg) continue;
 
-    const msg = spin.reminderMessage(pending);
     const log = db.collection("notification_logs")
         .doc(`spinReminder_${branchId}_${day}`);
     const created = await createOnce(log, {
-      // Not a member id: app versions from before admin reminders hide it
-      // from members; the admin list shows it by type and branch.
+      // Not a member id: member apps never show it.
       userId: "branch_admins",
       type: "spinReminder", isBroadcast: true, branchId,
       title: msg.title, body: msg.body, status: "admin_broadcast",
       data: {section: "spin", date: day},
-      pending: pending.map((p) => p.group),
+      pending: groups.map((g) => g.group), pendingBills,
       sentAt: FieldValue.serverTimestamp(),
     });
     if (!created) continue;
 
-    const adminDocs = users.docs.filter((d) => d.data().role === "admin");
-    const tokens = [...new Set(adminDocs.map((d) => d.data().fcmToken)
-        .filter((t) => typeof t === "string" && t))];
-    const r = await pushAll(messaging, tokens, msg,
+    const admins = branchAdmins(users.docs);
+    const r = await pushAll(messaging, admins.tokens, msg,
         {type: "spinReminder", section: "spin", screen: "/notifications",
           logId: log.id});
     await log.update({adminsQueued: r.sent});
-    await dropDeadTokens(db, adminDocs, r.dead);
-    out.push({branchId, pending, admins: tokens.length, pushed: r.sent});
+    await dropDeadTokens(db, admins.docs, r.dead);
+    out.push({branchId, groups: groups.map((g) => g.group), pendingBills,
+      admins: admins.tokens.length, pushed: r.sent});
   }
   return out;
+}
+
+/**
+ * Tells a branch's admins that an automatic draw did not run because too
+ * few members qualified (once per branch, group and day).
+ * @param {object} db - Firestore.
+ * @param {object} messaging - Messaging.
+ * @param {object} draw - branchId, group, date, eligibleCount, minEligible.
+ * @return {Promise<number>} Pushes sent.
+ */
+async function notifyAdminsSkipped(db, messaging, draw) {
+  const {branchId, group, date, eligibleCount, minEligible} = draw;
+  const msg = spin.skippedMessage(group, eligibleCount, minEligible);
+  const log = db.collection("notification_logs")
+      .doc(`spinSkipped_${branchId}_${group}_${date}`);
+  if (!await createOnce(log, {
+    userId: "branch_admins", type: "spinResultAdmin", isBroadcast: true,
+    branchId, title: msg.title, body: msg.body,
+    data: {section: "spin", date, group, status: "skipped"},
+    sentAt: FieldValue.serverTimestamp(),
+  })) return 0;
+  const users = await db.collection("users")
+      .where("branchId", "==", branchId).get();
+  const admins = branchAdmins(users.docs);
+  const r = await pushAll(messaging, admins.tokens, msg,
+      {type: "spinResultAdmin", section: "spin", screen: "/notifications",
+        logId: log.id});
+  await dropDeadTokens(db, admins.docs, r.dead);
+  return r.sent;
 }
 
 /**
@@ -234,6 +322,10 @@ async function sendSpinReminders(db, messaging, opts = {}) {
  */
 async function conductSpin(db, options) {
   const {branchId, group, date, minEligible, source, actorId} = options;
+  const docId = `${branchId}_${group}_${date}`;
+  const winnerRef = db.collection("daily_winners").doc(docId);
+  // Drawn already today (by hand or automatically): nothing more to do.
+  if ((await winnerRef.get()).exists) return {status: "already_drawn"};
   const [bills, users] = await Promise.all([
     db.collection("bills").where("branchId", "==", branchId)
         .where("status", "==", "approved")
@@ -243,8 +335,6 @@ async function conductSpin(db, options) {
   const usersById = new Map(users.docs.map((doc) => [doc.id, doc.data()]));
   const candidates = logic.eligibleCandidates(
       bills.docs.map((doc) => doc.data()), usersById, branchId, group, date);
-  const docId = `${branchId}_${group}_${date}`;
-  const winnerRef = db.collection("daily_winners").doc(docId);
   const historyRef = db.collection("spin_history").doc(docId);
   const eligibilityRef = db.collection("spin_eligibility").doc(docId);
   const capturedAt = FieldValue.serverTimestamp();
@@ -309,25 +399,20 @@ async function conductSpin(db, options) {
 }
 
 /**
- * Executes any branch/category configured for automatic drawing at its
- * configured five-minute time slot.
+ * Runs each branch's automatic draws at that branch's own five-minute time
+ * slot. A group an admin already drew by hand earlier in the day is not
+ * drawn again. When too few members qualify, the admins are told (if
+ * [opts.messaging] is given).
  * @param {object} db - Firestore.
- * @param {object} opts - Optional test clock.
+ * @param {object} opts - `now` (test clock), `branchIds`, `messaging`.
  * @return {Promise<Array<object>>} Per-category outcomes.
  */
 async function runScheduledDraws(db, opts = {}) {
   const now = opts.now || new Date();
   const date = spin.istDayKey(now);
-  const branches = opts.branchIds ?
-    opts.branchIds.map((id) => ({id})) :
-    (await db.collection("branches").get()).docs
-        .filter((doc) => doc.data().isActive !== false);
   const outcomes = [];
-  for (const branch of branches) {
-    const branchId = branch.id;
-    const settingsDoc = await db.collection("spin_settings").doc(branchId).get();
-    const settings = logic.settingsForBranch(
-        settingsDoc.exists ? settingsDoc.data() : {});
+  for (const branchId of await activeBranchIds(db, opts.branchIds)) {
+    const settings = await loadBranchSettings(db, branchId);
     if (!logic.isConfiguredTime(now, settings.spinTime)) continue;
 
     for (const group of ["trade", "professional"]) {
@@ -348,6 +433,12 @@ async function runScheduledDraws(db, opts = {}) {
         source: "automatic",
       });
       outcomes.push({branchId, group, ...result});
+      if (opts.messaging && result.status === "skipped" &&
+          result.reason === "minimum_not_met") {
+        await notifyAdminsSkipped(db, opts.messaging, {branchId, group, date,
+          eligibleCount: result.eligibleCount,
+          minEligible: result.minEligible});
+      }
     }
   }
   return outcomes;
@@ -355,20 +446,26 @@ async function runScheduledDraws(db, opts = {}) {
 
 /**
  * Sends the 9 PM reminder only to branch admins who still have bills submitted
- * today awaiting approval.
+ * today awaiting approval. Skips a branch whose spin reminder goes out at
+ * the same minute, since that one already says how many bills wait.
  * @param {object} db - Firestore.
  * @param {object} messaging - Messaging.
  * @param {object} opts - Optional test clock and branch IDs.
  * @return {Promise<Array<object>>} Per-branch reminder counts.
  */
 async function sendPendingBillReminders(db, messaging, opts = {}) {
-  const date = spin.istDayKey(opts.now || new Date());
-  const branches = opts.branchIds ?
-    opts.branchIds.map((id) => ({id})) :
-    (await db.collection("branches").get()).docs
-        .filter((doc) => doc.data().isActive !== false);
+  const now = opts.now || new Date();
+  const date = spin.istDayKey(now);
+  const branches = (await activeBranchIds(db, opts.branchIds))
+      .map((id) => ({id}));
   const results = [];
   for (const branch of branches) {
+    // The spin reminder at this same minute already counts waiting bills.
+    const settings = await loadBranchSettings(db, branch.id);
+    if (!logic.isSundayInIndia(now) && logic.isConfiguredTime(now,
+        logic.minutesBefore(settings.spinTime, logic.REMINDER_LEAD_MINUTES))) {
+      continue;
+    }
     const [bills, users] = await Promise.all([
       db.collection("bills").where("branchId", "==", branch.id)
           .where("status", "==", "pending").get(),
@@ -424,6 +521,8 @@ async function sendPendingBillReminders(db, messaging, opts = {}) {
 }
 
 module.exports = {
+  loadBranchSettings,
+  notifyAdminsSkipped,
   notifySpinResult,
   sendSpinReminders,
   conductSpin,
