@@ -331,16 +331,27 @@ class _AdminHomePageState extends ConsumerState<AdminHomePage>
     }
   }
 
+  /// The admin's branch for the badge counts, or null until it is known.
+  /// Watched here (not read from [CurrentBranchService.adminBranchId], which
+  /// the body sets later in the same build) so the badges follow as soon as
+  /// the branch arrives instead of first asking for no branch.
+  String? _badgeBranchId() =>
+      ref.watch(currentBranchProvider).asData?.value?.id;
+
   /// Open enquiries for the More badge (none when they cannot be read).
   int _openEnquiries() {
-    final async = ref.watch(enquiriesProvider(adminEnquiriesKey()));
+    final branchId = _badgeBranchId();
+    if (branchId == null) return 0;
+    final async = ref.watch(enquiriesProvider(branchId));
     if (async.hasError) return 0;
     return async.asData?.value.where((e) => e.isOpen).length ?? 0;
   }
 
   /// Open reported issues for the More badge (none when they cannot be read).
   int _openIssues() {
-    final async = ref.watch(issueReportsProvider(adminEnquiriesKey()));
+    final branchId = _badgeBranchId();
+    if (branchId == null) return 0;
+    final async = ref.watch(issueReportsProvider(branchId));
     if (async.hasError) return 0;
     return async.asData?.value.where((r) => r.isOpen).length ?? 0;
   }

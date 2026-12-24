@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/firebase/app_firestore.dart';
 import '../../core/logger.dart';
 import '../../core/models/issue_report.dart';
+import '../branch/current_branch_service.dart';
 import 'enquiry_service.dart';
 import 'image_compress_service.dart';
 
@@ -128,6 +129,11 @@ final issueReportsProvider = StreamProvider.family<List<IssueReport>, String>((
     return Stream.error(
       FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
     );
+  }
+  // The admin's branch is not known yet: nothing to show, and asking would
+  // only be refused.
+  if (branchId == CurrentBranchService.noBranch) {
+    return Stream.value(const <IssueReport>[]);
   }
   return ref.watch(issueReportServiceProvider).watch(branchId: branchId);
 }, retry: (_, __) => null);

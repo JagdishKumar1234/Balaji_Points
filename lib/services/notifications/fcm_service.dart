@@ -12,6 +12,7 @@ import '../../config/routes.dart';
 import '../../core/firebase/test_emulators.dart';
 import '../../core/logger.dart';
 import 'local_notification_service.dart';
+import 'user_token_cleanup.dart';
 import '../auth/session_service.dart';
 import '../user/user_migration_service.dart';
 
@@ -293,18 +294,8 @@ class FCMService {
         targetDocIds.add(sessionUserId);
       }
 
-      // Clear FCM token from Firestore for all user documents
-      for (final docId in targetDocIds) {
-        try {
-          await _firestore.collection('users').doc(docId).update({
-            'fcmToken': FieldValue.delete(),
-            'lastTokenUpdate': FieldValue.serverTimestamp(),
-          });
-          AppLogger.info('🧹 FCM token cleared from users/$docId');
-        } catch (e) {
-          AppLogger.warning('Could not clear token from users/$docId: $e');
-        }
-      }
+      // Clear FCM token from every one of those user documents that exists.
+      await clearPushTokenFromUsers(_firestore, targetDocIds);
 
       // Also clear token from admin docs found by phone (handles auto-generated doc IDs)
       if (phone != null && phone.isNotEmpty) {

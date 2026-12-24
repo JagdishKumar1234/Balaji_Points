@@ -207,6 +207,11 @@ final enquiriesProvider = StreamProvider.family<List<Enquiry>, String?>(
         FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
       );
     }
+    // The admin's branch is not known yet: nothing to show, and asking
+    // would only be refused.
+    if (branchId == CurrentBranchService.noBranch) {
+      return Stream.value(const <Enquiry>[]);
+    }
     return ref.watch(enquiryServiceProvider).watch(branchId: branchId);
   },
   // A refusal will not change by asking again; retrying made the dashboard
@@ -233,4 +238,4 @@ class _FirebaseSignedIn extends Notifier<bool> {
 /// The key a branch admin's dashboard and inbox both use, so they share one
 /// cached list. Matches [BranchScopedQuery.forAdminBranch].
 String adminEnquiriesKey() =>
-    CurrentBranchService.adminBranchId ?? '__no_branch__';
+    CurrentBranchService.adminBranchId ?? CurrentBranchService.noBranch;

@@ -45,6 +45,11 @@ class CurrentBranchService {
   /// once resolved; read by [BranchScopedQuery.forAdminBranch].
   static String? _adminBranchId;
   static String? get adminBranchId => _adminBranchId;
+
+  /// Stands in for the branch before it is known: matches no document, so
+  /// a query never falls back to every branch. Providers skip querying it
+  /// (the rules refuse it, which logged permission-denied at admin login).
+  static const noBranch = '__no_branch__';
   static void setAdminBranch(String? branchId) => _adminBranchId = branchId;
 
   Future<bool> isSuperAdmin() async =>
@@ -121,7 +126,8 @@ extension BranchScopedQuery on Query<Map<String, dynamic>> {
   /// known yet, matches nothing instead of every branch.
   Query<Map<String, dynamic>> forAdminBranch() => where(
     'branchId',
-    isEqualTo: CurrentBranchService.adminBranchId ?? '__no_branch__',
+    isEqualTo:
+        CurrentBranchService.adminBranchId ?? CurrentBranchService.noBranch,
   );
 }
 
